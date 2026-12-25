@@ -15,6 +15,7 @@ interface Props {
 const { baslik = `${UYGULAMA.ad} · ${UYGULAMA.altBaslik}`, aciklama = UYGULAMA.aciklama } =
   Astro.props;
 const adres = new URL(Astro.url.pathname, Astro.site ?? 'https://ryleak.github.io').href;
+const gorsel = new URL(yol('paylasim.png'), Astro.site ?? 'https://ryleak.github.io').href;
 ---
 
 <!doctype html>
@@ -30,7 +31,12 @@ const adres = new URL(Astro.url.pathname, Astro.site ?? 'https://ryleak.github.i
     <meta property="og:site_name" content={UYGULAMA.ad} />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:url" content={adres} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={gorsel} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Yol Rehberi — Türkiye Trafik Kuralları, Kavşak Simülatörü, 2026 Hız Cezaları ve İşaret Levhaları" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={gorsel} />
     <link rel="canonical" href={adres} />
     <meta name="theme-color" content="#f6f7f9" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

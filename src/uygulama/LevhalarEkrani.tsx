@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'preact/hooks';
 import {
+  GOSTERGE_ISIKLARI,
+  GOSTERGE_RENKLERI,
+  type GostergeIsigi,
+  type GostergeRenk,
+} from '../lib/gostergeler';
+import {
   LEVHA_KATEGORILERI,
   TRAFIK_LEVHALARI,
   type LevhaKategori,
   type TrafikLevhasi,
 } from '../lib/levhalar';
 import { turkceNormalize } from '../lib/arama';
+import GostergeSvg from './GostergeSvg';
 import LevhaSvg from './LevhaSvg';
 
 interface Props {
@@ -29,10 +36,13 @@ function rastgeleLevhaSorusu(haricId?: string): LevhaSorusu {
 }
 
 export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
-  const [gorunum, setGorunum] = useState<'katalog' | 'sekil' | 'oyun'>('katalog');
+  const [gorunum, setGorunum] = useState<'katalog' | 'gosterge' | 'sekil' | 'oyun'>('katalog');
   const [kategori, setKategori] = useState<'hepsi' | LevhaKategori>('tanzim');
+  const [gostergeRenk, setGostergeRenk] = useState<'hepsi' | GostergeRenk>('hepsi');
   const [sorgu, setSorgu] = useState('');
+  const [gostergeSorgu, setGostergeSorgu] = useState('');
   const [secili, setSecili] = useState<TrafikLevhasi | null>(null);
+  const [seciliGosterge, setSeciliGosterge] = useState<GostergeIsigi | null>(null);
 
   const [oyunSorusu, setOyunSorusu] = useState<LevhaSorusu>(() => rastgeleLevhaSorusu());
   const [oyunSecilen, setOyunSecilen] = useState<string | null>(null);
@@ -41,6 +51,17 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
 
   useEffect(() => {
     if (!acikLevhaId) return;
+    if (acikLevhaId === 'gosterge:') {
+      setGorunum('gosterge');
+      return;
+    }
+    if (acikLevhaId.startsWith('gosterge:')) {
+      const gid = acikLevhaId.slice('gosterge:'.length);
+      const bulunanGosterge = GOSTERGE_ISIKLARI.find((g) => g.id === gid);
+      setGorunum('gosterge');
+      if (bulunanGosterge) setSeciliGosterge(bulunanGosterge);
+      return;
+    }
     const bulunan = TRAFIK_LEVHALARI.find((l) => l.id === acikLevhaId);
     if (bulunan) {
       setGorunum('katalog');
@@ -50,16 +71,17 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
   }, [acikLevhaId]);
 
   useEffect(() => {
-    if (!secili) return;
+    if (!secili && !seciliGosterge) return;
     const tus = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSecili(null);
+        setSeciliGosterge(null);
         onLevhaKapandi?.();
       }
     };
     window.addEventListener('keydown', tus);
     return () => window.removeEventListener('keydown', tus);
-  }, [secili, onLevhaKapandi]);
+  }, [secili, seciliGosterge, onLevhaKapandi]);
 
   const temizSorgu = turkceNormalize(sorgu);
   const filtrelenen = TRAFIK_LEVHALARI.filter((l) => {
@@ -69,8 +91,17 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
     return metin.includes(temizSorgu);
   });
 
+  const temizGostergeSorgu = turkceNormalize(gostergeSorgu);
+  const filtrelenenGostergeler = GOSTERGE_ISIKLARI.filter((g) => {
+    if (!temizGostergeSorgu && gostergeRenk !== 'hepsi' && g.renk !== gostergeRenk) return false;
+    if (!temizGostergeSorgu) return true;
+    const metin = turkceNormalize([g.ad, g.aciliyet, g.ozet, g.neYapmali, ...g.etiketler].join(' '));
+    return metin.includes(temizGostergeSorgu);
+  });
+
   const kapat = () => {
     setSecili(null);
+    setSeciliGosterge(null);
     onLevhaKapandi?.();
   };
 
@@ -93,9 +124,9 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
 
   return (
     <div class="bolum-yigin">
-      {/* Alt Sekmeler: Katalog | Şekil & Renk Kodu | Hızlı Levha Oyunu */}
+      {/* Alt Sekmeler: Levhalar | Gösterge Işıkları | Şekil Kodu | Hızlı Oyun */}
       <div class="ust-mod-cubugu">
-        <div class="mod-anahtar" role="tablist" aria-label="Levha ekranı sekmeleri">
+        <div class="mod-anahtar" role="tablist" aria-label="Levha ve gösterge sekmeleri">
           <button
             type="button"
             role="tab"
@@ -103,7 +134,16 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
             class={`mod-secim ${gorunum === 'katalog' ? 'aktif' : ''}`}
             onClick={() => setGorunum('katalog')}
           >
-            Katalog ({TRAFIK_LEVHALARI.length})
+            Yol Levhaları ({TRAFIK_LEVHALARI.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={gorunum === 'gosterge'}
+            class={`mod-secim ${gorunum === 'gosterge' ? 'aktif' : ''}`}
+            onClick={() => setGorunum('gosterge')}
+          >
+            Araç Gösterge Işıkları ({GOSTERGE_ISIKLARI.length})
           </button>
           <button
             type="button"
@@ -125,6 +165,101 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
           </button>
         </div>
       </div>
+
+      {/* ARAÇ GÖSTERGE PANELİ ARIZA IŞIKLARI */}
+      {gorunum === 'gosterge' && (
+        <>
+          <section class="kutu">
+            <div class="arama-satir">
+              <label class="gizli" for="gosterge-ara">
+                Gösterge ışığı ara
+              </label>
+              <input
+                id="gosterge-ara"
+                type="search"
+                class="girdi"
+                placeholder="Gösterge ışığı ara… (motor, yağ, hararet, ABS, DPF)"
+                value={gostergeSorgu}
+                onInput={(e) => setGostergeSorgu((e.target as HTMLInputElement).value)}
+              />
+            </div>
+
+            <div class="filtre-satiri" role="tablist" aria-label="Gösterge aciliyet filtresi">
+              {GOSTERGE_RENKLERI.map((r) => {
+                const adet =
+                  r.id === 'hepsi'
+                    ? GOSTERGE_ISIKLARI.length
+                    : GOSTERGE_ISIKLARI.filter((g) => g.renk === r.id).length;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={gostergeRenk === r.id && !temizGostergeSorgu}
+                    class={`cip ${gostergeRenk === r.id && !temizGostergeSorgu ? 'secili' : ''}`}
+                    onClick={() => {
+                      setGostergeSorgu('');
+                      setGostergeRenk(r.id);
+                    }}
+                  >
+                    {r.kisa} ({adet})
+                  </button>
+                );
+              })}
+            </div>
+
+            <div class="uclu-izgara">
+              <div class="not-kutu tehlike">
+                <strong>Kırmızı = DERHAL DUR!</strong>
+                <p class="kucuk-metin">Ciddi tehlike veya ağır motor hasarı riski — sürme.</p>
+              </div>
+              <div class="not-kutu uyari">
+                <strong>Sarı = DİKKAT / SERVİS</strong>
+                <p class="kucuk-metin">Uyarı veya arıza var — en kısa sürede kontrol ettir.</p>
+              </div>
+              <div class="not-kutu basari">
+                <strong>Yeşil / Mavi = BİLGİ</strong>
+                <p class="kucuk-metin">Arıza değil; far veya sürüş destek sistemi açık.</p>
+              </div>
+            </div>
+          </section>
+
+          {filtrelenenGostergeler.length === 0 ? (
+            <div class="kutu">
+              <p class="soluk">Aramana uygun gösterge ışığı bulunamadı.</p>
+            </div>
+          ) : (
+            <div class="levha-izgara">
+              {filtrelenenGostergeler.map((isik) => (
+                <button
+                  key={isik.id}
+                  type="button"
+                  class="levha-kart"
+                  onClick={() => setSeciliGosterge(isik)}
+                >
+                  <GostergeSvg isik={isik} boyut={62} />
+                  <span
+                    class={`etiket kucuk ${
+                      isik.renk === 'kirmizi'
+                        ? 'tehlike'
+                        : isik.renk === 'sari'
+                          ? 'uyari'
+                          : 'basari'
+                    }`}
+                  >
+                    {isik.renk === 'kirmizi'
+                      ? 'ACİL DUR'
+                      : isik.renk === 'sari'
+                        ? 'UYARI'
+                        : 'BİLGİ'}
+                  </span>
+                  <strong>{isik.ad}</strong>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
       {gorunum === 'sekil' && (
         <section class="kutu">
@@ -308,6 +443,7 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
         </>
       )}
 
+      {/* Yol Levhası Detay Modalı */}
       {secili && (
         <div
           class="modal-perde"
@@ -337,6 +473,56 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
                 <p>{secili.sikHata}</p>
               </div>
             )}
+            <button type="button" class="dugme" onClick={kapat}>
+              Anladım
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Araç Gösterge Işığı Detay Modalı */}
+      {seciliGosterge && (
+        <div
+          class="modal-perde"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="gosterge-modal-baslik"
+          onClick={kapat}
+        >
+          <div class="modal-kutu" onClick={(e) => e.stopPropagation()}>
+            <div class="modal-ust">
+              <span
+                class={`etiket ${
+                  seciliGosterge.renk === 'kirmizi'
+                    ? 'tehlike'
+                    : seciliGosterge.renk === 'sari'
+                      ? 'uyari'
+                      : 'basari'
+                }`}
+              >
+                {seciliGosterge.aciliyet}
+              </span>
+              <button type="button" class="kapat-dugme" onClick={kapat} aria-label="Kapat">
+                ✕
+              </button>
+            </div>
+            <div class="modal-levha-govde">
+              <GostergeSvg isik={seciliGosterge} boyut={110} />
+              <h2 id="gosterge-modal-baslik">{seciliGosterge.ad}</h2>
+              <p>{seciliGosterge.ozet}</p>
+            </div>
+            <div
+              class={`not-kutu ${
+                seciliGosterge.renk === 'kirmizi'
+                  ? 'tehlike'
+                  : seciliGosterge.renk === 'sari'
+                    ? 'uyari'
+                    : 'basari'
+              }`}
+            >
+              <strong>Sürücü Ne Yapmalı?</strong>
+              <p>{seciliGosterge.neYapmali}</p>
+            </div>
             <button type="button" class="dugme" onClick={kapat}>
               Anladım
             </button>

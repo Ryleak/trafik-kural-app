@@ -4,6 +4,7 @@ import {
   PARK_CEKICI_HAKLARI,
   RADAR_HAKLARI,
 } from './cezalar';
+import { GOSTERGE_ISIKLARI } from './gostergeler';
 import { KAVSAK_SENARYOLARI } from './senaryolar';
 import {
   INCE_DETAY_KURALLARI,
@@ -17,7 +18,7 @@ import { TRAFIK_LEVHALARI } from './levhalar';
 
 export interface AramaSonucu {
   id: string;
-  tur: 'Kavşak' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha' | 'Ceza & Hak';
+  tur: 'Kavşak' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha' | 'Gösterge' | 'Ceza & Hak';
   baslik: string;
   ozet: string;
   sekme: 'ozet' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar';
@@ -205,6 +206,19 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
         hedefId: 'itiraz-rehberi',
       });
       break;
+    }
+  }
+
+  for (const g of GOSTERGE_ISIKLARI) {
+    if (eslesir([g.ad, g.aciliyet, g.ozet, g.neYapmali, ...g.etiketler, 'gösterge paneli', 'arıza ışığı'])) {
+      sonuclar.push({
+        id: `gosterge-${g.id}`,
+        tur: 'Gösterge',
+        baslik: g.ad,
+        ozet: `${g.aciliyet} · ${g.ozet}`,
+        sekme: 'levhalar',
+        hedefId: `gosterge:${g.id}`,
+      });
     }
   }
 

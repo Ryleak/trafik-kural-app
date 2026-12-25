@@ -8,6 +8,7 @@ import {
   RADAR_HAKLARI,
   hizCezasiHesapla,
 } from './cezalar';
+import { GOSTERGE_ISIKLARI } from './gostergeler';
 import {
   GECIS_USTUNLUGU_SIRASI,
   HIZ_SINIRLARI,
@@ -73,6 +74,8 @@ describe('Türkçe arama motoru', () => {
     expect(herSeydeAra('fahri mufettis').some((r) => r.sekme === 'cezalar' && r.hedefId === 'ftm-haklari')).toBe(true);
     expect(herSeydeAra('cekici').some((r) => r.sekme === 'cezalar' && r.hedefId === 'cekici-haklari')).toBe(true);
     expect(herSeydeAra('uyap').some((r) => r.sekme === 'cezalar' && r.hedefId === 'itiraz-rehberi')).toBe(true);
+    expect(herSeydeAra('hararet').some((r) => r.sekme === 'levhalar' && r.hedefId === 'gosterge:hararet')).toBe(true);
+    expect(herSeydeAra('dpf').some((r) => r.sekme === 'levhalar' && r.hedefId === 'gosterge:dpf')).toBe(true);
   });
 });
 
@@ -113,5 +116,7 @@ describe('Veri bütünlüğü', () => {
     expect(FAHRI_MUFETTIS_HAKLARI.iptalYollari.length).toBeGreaterThanOrEqual(3);
     expect(PARK_CEKICI_HAKLARI.surucuHaklari.length).toBeGreaterThanOrEqual(3);
     expect(ITIRAZ_ADIMLARI).toHaveLength(4);
+    expect(GOSTERGE_ISIKLARI).toHaveLength(20);
+    expect(new Set(GOSTERGE_ISIKLARI.map((g) => g.id)).size).toBe(20);
   });
 });

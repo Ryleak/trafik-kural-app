@@ -337,12 +337,13 @@ export default function Uygulama() {
                 <button
                   type="button"
                   class="gecis-kart"
-                  onClick={() => sekmeDegistir('levhalar')}
+                  onClick={() => sekmeDegistir('levhalar', 'gosterge:')}
                 >
-                  <span class="etiket ana">43 Levha + Oyun</span>
-                  <strong>Trafik İşaret Levhaları</strong>
+                  <span class="etiket ana">43 Levha + 20 Gösterge Işığı</span>
+                  <strong>Trafik Levhaları & Araç Arıza Işıkları</strong>
                   <small class="soluk">
-                    KGM standartlarına uygun şekil, renk, kod rehberi ve hızlı levha oyunu.
+                    KGM yol levhaları, motor/yağ/hararet/ABS/DPF gösterge ışıkları ve hızlı levha
+                    oyunu.
                   </small>
                 </button>
                 <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('test')}>
@@ -501,8 +502,8 @@ export default function Uygulama() {
         {sekme === 'levhalar' && (
           <div class="bolum-yigin">
             <div class="sayfa-giris">
-              <span class="etiket ana">KGM Standart İşaretler</span>
-              <h1>Trafik İşaret Levhaları</h1>
+              <span class="etiket ana">43 KGM Yol Levhası · 20 Araç Gösterge Arıza Işığı</span>
+              <h1>Levhalar ve Gösterge Işıkları</h1>
             </div>
             <LevhalarEkrani
               acikLevhaId={acikLevhaId}
