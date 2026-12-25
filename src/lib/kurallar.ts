@@ -122,6 +122,28 @@ export const KRITIK_KURALLAR: KritikKuralOzeti[] = [
     hedefBolum: 'park-bolumu',
     vurgu: 'uyari',
   },
+  {
+    id: 'radar-haklari-ozet',
+    baslik: 'Radar Cezası: Gizli Radar, Kalibrasyon & Yeni Kademeler',
+    soru: 'Tabela yoksa veya kalibrasyon geçmişse ceza iptal olur mu?',
+    netCevap:
+      '2026’da eski %10 sistemi kalktı (şehir içi +6, dışı +11 km/s). Uyarı levhası yoksa, gece görünmezse, cihaz kalibrasyonu veya memurun sertifikası eksikse 15 günde Sulh Ceza’dan iptal istenebilir.',
+    ktk: 'KTK Madde 51 · Yargıtay',
+    hedefSekme: 'kurallar',
+    hedefBolum: 'cezalar:radar-haklari',
+    vurgu: 'tehlike',
+  },
+  {
+    id: 'ftm-cekici-itiraz',
+    baslik: 'Fahri Müfettiş, Çekici ve UYAP İtiraz Hakkı',
+    soru: 'Fotoğrafsız FTM cezası ve çekiciye karşı hakkın ne?',
+    netCevap:
+      'Fotoğraf/delil olmayan FTM tutanakları itirazla iptal edilebiliyor. Çekici hareket etmeden gelirsen aracı indirmek zorunda (ücret alınmaz). %25 indirimle ödesen bile 15 günde UYAP’tan itiraz edebilirsin!',
+    ktk: 'KTK Ek m. 6 & Kabahatler m. 17',
+    hedefSekme: 'kurallar',
+    hedefBolum: 'cezalar:ftm-haklari',
+    vurgu: 'basari',
+  },
 ];
 
 export const KONTROLSUZ_SUZGEC = [

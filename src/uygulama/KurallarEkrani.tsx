@@ -106,12 +106,19 @@ function PolisSvg({ id }: { id: string }) {
   );
 }
 
-export default function KurallarEkrani() {
+interface Props {
+  onCezalaraGit?: (() => void) | undefined;
+}
+
+export default function KurallarEkrani({ onCezalaraGit }: Props = {}) {
   const [hiz, setHiz] = useState(90);
   const takip = takipMesafesiHesapla(hiz);
 
   const bolumeGit = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const el = document.getElementById(id);
+    if (!el) return;
+    const hedefY = el.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(0, hedefY), behavior: 'smooth' });
   };
 
   return (
@@ -309,7 +316,13 @@ export default function KurallarEkrani() {
             <label for="hiz-kaydirici">
               <strong>Seyir Hızın:</strong> <span class="buyuk-sayi">{hiz} km/s</span>
             </label>
-            <span class="etiket uyari">%10 Radar Toleransı: {takip.yuzdeOnTolerans} km/s</span>
+            <button
+              type="button"
+              class="etiket uyari tikla-etiket"
+              onClick={() => onCezalaraGit?.()}
+            >
+              2026 KTK m. 51: Şehir içi +5 / dışı +10 km/s →
+            </button>
           </div>
           <input
             id="hiz-kaydirici"

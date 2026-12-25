@@ -8,6 +8,7 @@ import {
 } from '../lib/kurallar';
 import { UYGULAMA } from '../lib/kimlik';
 import { yol } from '../lib/yol';
+import CezalarEkrani from './CezalarEkrani';
 import KavsakSim from './KavsakSim';
 import KurallarEkrani from './KurallarEkrani';
 import LevhalarEkrani from './LevhalarEkrani';
@@ -47,6 +48,7 @@ function ilkSekme(): Sekme {
 
 export default function Uygulama() {
   const [sekme, setSekme] = useState<Sekme>(ilkSekme);
+  const [kurallarAlt, setKurallarAlt] = useState<'temel' | 'cezalar'>('temel');
   const [koyu, setKoyu] = useState(false);
   const [arama, setArama] = useState('');
   const [seciliSenaryo, setSeciliSenaryo] = useState<string | undefined>(undefined);
@@ -63,11 +65,15 @@ export default function Uygulama() {
   useEffect(() => {
     if (!bekleyenBolum) return;
     const t = window.setTimeout(() => {
-      document.getElementById(bekleyenBolum)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const el = document.getElementById(bekleyenBolum);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 84;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
       setBekleyenBolum(undefined);
-    }, 60);
+    }, 90);
     return () => window.clearTimeout(t);
-  }, [sekme, bekleyenBolum]);
+  }, [sekme, kurallarAlt, bekleyenBolum]);
 
   const sekmeDegistir = (yeni: Sekme, hedefId?: string) => {
     setSekme(yeni);
@@ -82,7 +88,15 @@ export default function Uygulama() {
       setAcikLevhaId(hedefId);
       requestAnimationFrame(() => window.scrollTo(0, 0));
     } else if (yeni === 'kurallar' && hedefId) {
-      setBekleyenBolum(hedefId);
+      if (hedefId.startsWith('cezalar:')) {
+        setKurallarAlt('cezalar');
+        const altBolum = hedefId.slice('cezalar:'.length);
+        if (altBolum) setBekleyenBolum(altBolum);
+        else requestAnimationFrame(() => window.scrollTo(0, 0));
+      } else {
+        setKurallarAlt('temel');
+        setBekleyenBolum(hedefId);
+      }
     } else {
       requestAnimationFrame(() => window.scrollTo(0, 0));
     }
@@ -178,7 +192,7 @@ export default function Uygulama() {
                   id="genel-ara"
                   type="search"
                   class="girdi"
-                  placeholder="Aklına takılanı yaz… (ör. ambulans, sarı ışık, göbek, traktör, yaya, 15 metre)"
+                  placeholder="Kural, radar, levha ara… (ambulans, göbek, FTM)"
                   value={arama}
                   onInput={(e) => setArama((e.target as HTMLInputElement).value)}
                 />
@@ -216,17 +230,24 @@ export default function Uygulama() {
                 >
                   Kavşak Simülatörünü Aç →
                 </button>
-                <button type="button" class="dugme ikincil" onClick={() => sekmeDegistir('test')}>
-                  15 Soruda Kendini Sına
+                <button
+                  type="button"
+                  class="dugme ikincil"
+                  onClick={() => sekmeDegistir('kurallar', 'cezalar:')}
+                >
+                  Radar, FTM & Ceza Hakları
+                </button>
+                <button type="button" class="dugme kucuk" onClick={() => sekmeDegistir('test')}>
+                  18 Soruda Kendini Sına
                 </button>
               </div>
             </section>
 
-            {/* En Çok Karıştırılan 6 Kritik Kural */}
+            {/* En Çok Karıştırılan 8 Kritik Kural */}
             <section class="bolum">
               <div class="bolum-baslik-satir">
                 <div>
-                  <h2>En Çok Karıştırılan 6 Kritik Kural</h2>
+                  <h2>En Çok Karıştırılan 8 Kritik Kural ve Sürücü Hakkı</h2>
                   <p class="soluk">
                     Sürücülerin günlük hayatta en sık tereddüt ettiği konular — doğrudan net cevaplar.
                   </p>
@@ -277,21 +298,26 @@ export default function Uygulama() {
             </section>
 
             {/* Hızlı Geçiş Kartları */}
-            <section class="uclu-izgara">
+            <section class="ikili-izgara">
+              <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('kurallar', 'cezalar:')}>
+                <span class="etiket tehlike">2026 Güncel · İtiraz Rehberi</span>
+                <strong>Radar, Fahri Müfettiş & Park Cezası Hakların</strong>
+                <small class="soluk">Yeni 9 kademeli hız cezası, kalibrasyon/levha şartı, çekici kuralları ve UYAP dilekçesi.</small>
+              </button>
               <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('kurallar', 'isik-bolumu')}>
                 <span class="etiket uyari">Canlı Lamba</span>
                 <strong>Sarı & Kırmızı Işık Simülatörü</strong>
                 <small class="soluk">Fasılalı yanıp sönen ışıkların anlamını canlı gör.</small>
               </button>
               <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('levhalar')}>
-                <span class="etiket ana">43 Levha</span>
+                <span class="etiket ana">43 Levha + Oyun</span>
                 <strong>Trafik İşaret Levhaları</strong>
-                <small class="soluk">KGM standartlarına uygun şekil, renk ve kod rehberi.</small>
+                <small class="soluk">KGM standartlarına uygun şekil, renk, kod rehberi ve hızlı levha oyunu.</small>
               </button>
               <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('test')}>
-                <span class="etiket basari">15 Soru</span>
+                <span class="etiket basari">18 Soru + Yanlışlarım</span>
                 <strong>Senaryo Testi</strong>
-                <small class="soluk">Gerçek trafik tuzaklarıyla bilgini 3 dakikada ölç.</small>
+                <small class="soluk">Gerçek trafik tuzakları ve sürücü haklarıyla bilgini ölç.</small>
               </button>
             </section>
           </div>
@@ -382,14 +408,56 @@ export default function Uygulama() {
         {sekme === 'kurallar' && (
           <div class="bolum-yigin">
             <div class="sayfa-giris">
-              <span class="etiket uyari">Işıklar · Yaya · Polis · Çizgiler · Park · Hız</span>
-              <h1>Temel Trafik Kuralları</h1>
+              <span class="etiket uyari">
+                {kurallarAlt === 'temel'
+                  ? 'Işıklar · Yaya · Polis · Çizgiler · Park · Hız'
+                  : '2026 KTK m. 51 · Radar · Fahri Müfettiş · Çekici · UYAP'}
+              </span>
+              <h1>
+                {kurallarAlt === 'temel'
+                  ? 'Temel Trafik Kuralları'
+                  : 'Trafik Cezaları ve Sürücü Hakları'}
+              </h1>
               <p class="soluk">
-                Yanıp sönen ışıklardan çizgisiz sokaktaki yaya hakkına, polis işaretlerinden 5m /
-                15m park kurallarına kadar tüm detaylar.
+                {kurallarAlt === 'temel'
+                  ? 'Yanıp sönen ışıklardan çizgisiz sokaktaki yaya hakkına, polis işaretlerinden 5m / 15m park kurallarına kadar tüm detaylar.'
+                  : 'Radar iptal şartları, fahri trafik müfettişi sınırları, çekici kuralları ve adım adım UYAP / Sulh Ceza itiraz rehberi.'}
               </p>
             </div>
-            <KurallarEkrani />
+
+            <div class="ust-mod-cubugu">
+              <div class="mod-anahtar" role="tablist" aria-label="Kurallar ve cezalar geçişi">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={kurallarAlt === 'temel'}
+                  class={`mod-secim ${kurallarAlt === 'temel' ? 'aktif' : ''}`}
+                  onClick={() => setKurallarAlt('temel')}
+                >
+                  Temel Kurallar
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={kurallarAlt === 'cezalar'}
+                  class={`mod-secim ${kurallarAlt === 'cezalar' ? 'aktif' : ''}`}
+                  onClick={() => setKurallarAlt('cezalar')}
+                >
+                  Cezalar & Haklar (Radar · FTM · Park)
+                </button>
+              </div>
+            </div>
+
+            {kurallarAlt === 'temel' ? (
+              <KurallarEkrani
+                onCezalaraGit={() => {
+                  setKurallarAlt('cezalar');
+                  requestAnimationFrame(() => window.scrollTo(0, 0));
+                }}
+              />
+            ) : (
+              <CezalarEkrani />
+            )}
           </div>
         )}
 
@@ -416,8 +484,8 @@ export default function Uygulama() {
               <span class="etiket basari">Etkileşimli Bilgi Testi</span>
               <h1>Trafik Kurallarına Ne Kadar Hakimsin?</h1>
               <p class="soluk">
-                Günlük hayatta en çok karıştırılan 15 gerçek senaryo sorusu. Her cevaptan sonra
-                ilgili kanun maddesiyle net açıklama gelir.
+                Günlük hayatta en çok karıştırılan 18 gerçek senaryo ve sürücü hakkı sorusu. Her
+                cevaptan sonra ilgili kanun maddesiyle net açıklama gelir.
               </p>
             </div>
             <TestEkrani />

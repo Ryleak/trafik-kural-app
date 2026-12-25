@@ -183,7 +183,7 @@ export default function TestEkrani() {
           </div>
         </section>
       ) : (
-        <section class="kutu test-kart">
+        <section key={`${kategori}-${soru.id}`} class="kutu test-kart">
           <div class="test-ust">
             <span class="etiket ana">
               {soru.kategori} · {soru.ktk}

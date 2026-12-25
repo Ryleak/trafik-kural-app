@@ -1,3 +1,9 @@
+import {
+  FAHRI_MUFETTIS_HAKLARI,
+  ITIRAZ_ADIMLARI,
+  PARK_CEKICI_HAKLARI,
+  RADAR_HAKLARI,
+} from './cezalar';
 import { KAVSAK_SENARYOLARI } from './senaryolar';
 import {
   INCE_DETAY_KURALLARI,
@@ -11,7 +17,7 @@ import { TRAFIK_LEVHALARI } from './levhalar';
 
 export interface AramaSonucu {
   id: string;
-  tur: 'Kavşak' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha';
+  tur: 'Kavşak' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha' | 'Ceza & Hak';
   baslik: string;
   ozet: string;
   sekme: 'ozet' | 'kavsak' | 'kurallar' | 'levhalar';
@@ -132,6 +138,73 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
         sekme: 'kurallar',
         hedefId: 'detay-bolumu',
       });
+    }
+  }
+
+  for (const r of RADAR_HAKLARI) {
+    if (eslesir([r.baslik, r.etiket, r.ozet, r.gercekNot, ...r.maddeler, 'radar', 'hız cezası', '3 km'])) {
+      sonuclar.push({
+        id: `ceza-${r.id}`,
+        tur: 'Ceza & Hak',
+        baslik: r.baslik,
+        ozet: r.ozet,
+        sekme: 'kurallar',
+        hedefId: 'cezalar:radar-haklari',
+      });
+    }
+  }
+
+  if (
+    eslesir([
+      FAHRI_MUFETTIS_HAKLARI.baslik,
+      FAHRI_MUFETTIS_HAKLARI.ozet,
+      FAHRI_MUFETTIS_HAKLARI.durustNot,
+      ...FAHRI_MUFETTIS_HAKLARI.iptalYollari,
+      'fahri trafik müfettişi',
+      'ftm',
+    ])
+  ) {
+    sonuclar.push({
+      id: 'ceza-ftm',
+      tur: 'Ceza & Hak',
+      baslik: FAHRI_MUFETTIS_HAKLARI.baslik,
+      ozet: FAHRI_MUFETTIS_HAKLARI.ozet,
+      sekme: 'kurallar',
+      hedefId: 'cezalar:ftm-haklari',
+    });
+  }
+
+  if (
+    eslesir([
+      PARK_CEKICI_HAKLARI.baslik,
+      PARK_CEKICI_HAKLARI.ozet,
+      ...PARK_CEKICI_HAKLARI.surucuHaklari,
+      ...PARK_CEKICI_HAKLARI.cekilebilecekYerler,
+      'çekici',
+      'otopark cezası',
+    ])
+  ) {
+    sonuclar.push({
+      id: 'ceza-cekici',
+      tur: 'Ceza & Hak',
+      baslik: PARK_CEKICI_HAKLARI.baslik,
+      ozet: PARK_CEKICI_HAKLARI.ozet,
+      sekme: 'kurallar',
+      hedefId: 'cezalar:cekici-haklari',
+    });
+  }
+
+  for (const a of ITIRAZ_ADIMLARI) {
+    if (eslesir([a.baslik, a.detay, 'uyap', 'itiraz', 'sulh ceza', 'dilekçe', 'yüzde 25'])) {
+      sonuclar.push({
+        id: `itiraz-${a.adim}`,
+        tur: 'Ceza & Hak',
+        baslik: a.baslik,
+        ozet: a.detay,
+        sekme: 'kurallar',
+        hedefId: 'cezalar:itiraz-rehberi',
+      });
+      break;
     }
   }
 

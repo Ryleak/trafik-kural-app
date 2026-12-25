@@ -290,17 +290,18 @@ function YolZemini({ senaryo, adim }: { senaryo: KavsakSenaryosu; adim: number }
         <rect x="0" y="0" width="102" height="320" fill="#14532d" opacity="0.48" />
         <rect x="218" y="0" width="102" height="114" fill="#14532d" opacity="0.48" />
         <rect x="218" y="210" width="102" height="110" fill="#14532d" opacity="0.48" />
-        <rect x="224" y="116" width="96" height="92" rx="10" fill="#475569" stroke="#94a3b8" stroke-width="2" />
-        <text x="272" y="136" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="800">
+        <rect x="224" y="116" width="94" height="92" rx="10" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+        <text x="271" y="191" text-anchor="middle" fill="#f8fafc" font-size="8.5" font-weight="800">
           OTOPARK /
         </text>
-        <text x="272" y="148" text-anchor="middle" fill="#fde047" font-size="9" font-weight="800">
+        <text x="271" y="202" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="800">
           BENZİNLİK
         </text>
         <rect x="102" y="0" width="116" height="320" fill="#1e293b" />
-        <line x1="160" y1="0" x2="160" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="12 10" />
+        <line x1="160" y1="36" x2="160" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="12 10" />
         <line x1="218" y1="116" x2="218" y2="208" stroke="#facc15" stroke-width="3.5" stroke-dasharray="7 5" />
-        <text x="160" y="24" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">
+        <rect x="96" y="8" width="128" height="22" rx="11" fill="#0f172a" opacity="0.92" />
+        <text x="160" y="22.5" text-anchor="middle" fill="#86efac" font-size="9.5" font-weight="800">
           KARAYOLU (ÖNCELİKLİ)
         </text>
       </g>
@@ -432,7 +433,7 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
       setHataAracId(arac.id);
       setGeriBildirim({
         tip: 'tehlike',
-        metin: `Hayır! Önce ${arac.ad} geçemez. İpucu: ${dogruArac?.ad ?? 'Öncelikli araca'} dikkat et (${senaryo.ktkMadde}).`,
+        metin: `Hayır! Önce ${arac.ad} geçemez. İpucu: ${dogruArac?.ad ?? 'Öncelikli araç'} önce geçmeli (${senaryo.ktkMadde}).`,
       });
     }
   };
@@ -583,10 +584,10 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
             </div>
           </div>
 
-          {mod === 'coz' && (
+          {mod === 'coz' && adim < maxAdim && (
             <div class="coz-talimat">
-              <strong>Sıra {Math.min(adim + 1, maxAdim)}:</strong> Kavşakta sıradaki geçmesi gereken
-              araca harita üzerinden dokun!
+              <strong>Sıra {adim + 1} / {maxAdim}:</strong> Kavşakta sıradaki geçmesi gereken araca
+              harita üzerinden dokun!
             </div>
           )}
 
@@ -614,7 +615,7 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
                 const tiklanabilir = mod === 'coz' && arac.sira > adim;
                 return (
                   <g
-                    key={arac.id}
+                    key={`${senaryo.id}-${arac.id}`}
                     class={`arac-grup ${tiklanabilir ? 'tiklanabilir' : ''}`}
                     style={{
                       transform: `translate(${pos.x}px, ${pos.y}px) rotate(${pos.aci}deg)`,

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { herSeydeAra, turkceNormalize } from './arama';
 import {
+  FAHRI_MUFETTIS_HAKLARI,
+  HIZ_CEZA_KADEMELERI,
+  ITIRAZ_ADIMLARI,
+  PARK_CEKICI_HAKLARI,
+  RADAR_HAKLARI,
+  hizCezasiHesapla,
+} from './cezalar';
+import {
   GECIS_USTUNLUGU_SIRASI,
   HIZ_SINIRLARI,
   INCE_DETAY_KURALLARI,
@@ -17,7 +25,6 @@ describe('Takip mesafesi ve durma hesabı', () => {
   it('KTK Madde 56 hızın yarısı kuralını doğru hesaplar', () => {
     const yuz = takipMesafesiHesapla(100);
     expect(yuz.enAzTakipMetre).toBe(50);
-    expect(yuz.yuzdeOnTolerans).toBe(110);
     expect(yuz.islakDurmaMetre).toBeGreaterThan(yuz.kuruDurmaMetre);
   });
 
@@ -27,17 +34,45 @@ describe('Takip mesafesi ve durma hesabı', () => {
   });
 });
 
+describe('2026 KTK Madde 51 hız cezası kademeleri', () => {
+  it('yerleşim yerinde 5 km/s aşımda ceza kesmez, 6 km/s ile 1. kademe başlar', () => {
+    expect(hizCezasiHesapla('sehirIci', 50, 55).cezaVar).toBe(false);
+    const ilk = hizCezasiHesapla('sehirIci', 50, 56);
+    expect(ilk.cezaVar).toBe(true);
+    expect(ilk.kademe?.kademe).toBe(1);
+    expect(ilk.kademe?.tutarTl).toBe(2000);
+    expect(ilk.indirimliTutarTl).toBe(1500);
+  });
+
+  it('şehir dışında 10 km/s aşımda ceza kesmez, 51 km/s aşımda 30 gün ehliyet geri alır', () => {
+    expect(hizCezasiHesapla('sehirDisi', 110, 120).cezaVar).toBe(false);
+    const agir = hizCezasiHesapla('sehirDisi', 110, 165);
+    expect(agir.cezaVar).toBe(true);
+    expect(agir.kademe?.kademe).toBe(7);
+    expect(agir.kademe?.tutarTl).toBe(20000);
+    expect(agir.kademe?.ehliyetElKoyma).toContain('30');
+  });
+
+  it('9 kademeli tablo eksiksizdir', () => {
+    expect(HIZ_CEZA_KADEMELERI).toHaveLength(9);
+  });
+});
+
 describe('Türkçe arama motoru', () => {
   it('Türkçe karakterleri normalize eder (İ/ı/ş/ğ/ö/ü/ç)', () => {
     expect(turkceNormalize('IŞIKLI Kavşak Çağrısı')).toBe('isikli kavsak cagrisi');
   });
 
-  it('ambulans, sarı ışık, göbek ve traktör aramalarında doğru sonuç döner', () => {
+  it('ambulans, sarı ışık, göbek, traktör, radar, fahri müfettiş ve çekici aramalarında sonuç döner', () => {
     expect(herSeydeAra('ambulans').length).toBeGreaterThan(0);
     expect(herSeydeAra('sari isik').some((r) => r.sekme === 'kurallar')).toBe(true);
     expect(herSeydeAra('gobek').some((r) => r.hedefId === 'donel-kavsak')).toBe(true);
     expect(herSeydeAra('traktor').some((r) => r.hedefId === 'traktor-bisiklet')).toBe(true);
     expect(herSeydeAra('reflektor').some((r) => r.hedefId === 'detay-bolumu')).toBe(true);
+    expect(herSeydeAra('kalibrasyon').some((r) => r.hedefId === 'cezalar:radar-haklari')).toBe(true);
+    expect(herSeydeAra('fahri mufettis').some((r) => r.hedefId === 'cezalar:ftm-haklari')).toBe(true);
+    expect(herSeydeAra('cekici').some((r) => r.hedefId === 'cezalar:cekici-haklari')).toBe(true);
+    expect(herSeydeAra('uyap').some((r) => r.hedefId === 'cezalar:itiraz-rehberi')).toBe(true);
   });
 });
 
@@ -59,7 +94,7 @@ describe('Veri bütünlüğü', () => {
   });
 
   it('tüm test soruları 4 seçenekli ve geçerli doğru indekse sahiptir', () => {
-    expect(TEST_SORULARI.length).toBeGreaterThanOrEqual(15);
+    expect(TEST_SORULARI.length).toBe(18);
     for (const q of TEST_SORULARI) {
       expect(q.secenekler.length).toBe(4);
       expect(q.dogruIndeks).toBeGreaterThanOrEqual(0);
@@ -67,12 +102,16 @@ describe('Veri bütünlüğü', () => {
     }
   });
 
-  it('temel kural listeleri eksiksizdir', () => {
+  it('temel kural ve ceza hakları listeleri eksiksizdir', () => {
     expect(ONCELIK_HIYERARSISI).toHaveLength(5);
-    expect(KRITIK_KURALLAR).toHaveLength(6);
+    expect(KRITIK_KURALLAR).toHaveLength(8);
     expect(GECIS_USTUNLUGU_SIRASI).toHaveLength(7);
     expect(TRAFIK_ISIGI_MODLARI).toHaveLength(6);
     expect(HIZ_SINIRLARI.length).toBeGreaterThanOrEqual(6);
-    expect(INCE_DETAY_KURALLARI.length).toBeGreaterThanOrEqual(4);
+    expect(INCE_DETAY_KURALLARI.length).toBe(6);
+    expect(RADAR_HAKLARI).toHaveLength(4);
+    expect(FAHRI_MUFETTIS_HAKLARI.iptalYollari.length).toBeGreaterThanOrEqual(3);
+    expect(PARK_CEKICI_HAKLARI.surucuHaklari.length).toBeGreaterThanOrEqual(3);
+    expect(ITIRAZ_ADIMLARI).toHaveLength(4);
   });
 });

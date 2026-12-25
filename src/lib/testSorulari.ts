@@ -224,4 +224,49 @@ export const TEST_SORULARI: TestSorusu[] = [
     aciklama:
       'En kolay hatırlama yöntemi: Mavi kare bilgi levhası (B-40) geçiş önceliğinin SENDE olduğunu (beyaz ok), kırmızı yuvarlak tanzim levhası (TT-3) ise karşıdan gelene YOL VERMEN gerektiğini (kırmızı ok) gösterir.',
   },
+  {
+    id: 's16',
+    kategori: 'Levha & Park',
+    soru: 'Hatalı park ettiğin aracın çekiciye yüklenirken, çekici henüz hareket etmeden olay yerine geldin. Hukuken ne yapılması gerekir?',
+    secenekler: [
+      'Çekici yine de aracı otoparka götürmek zorundadır',
+      'Araç indirilir; yalnızca park idari para cezası yazılır, çekici ve otopark ücreti alınmaz',
+      'Hem çekici ücreti hem otopark ücreti nakit ödenir',
+      'Hiçbir ceza yazılmaz',
+    ],
+    dogruIndeks: 1,
+    ktk: 'KTK Madde 61 & Uygulama Yönetmeliği',
+    aciklama:
+      'Çekici aracı yükleyip hareket etmeden önce sürücü gelirse araç çekiciden indirilmek zorundadır. Sürücüye yalnızca hatalı park cezası yazılır; çekici veya otopark bedeli tahsil edilemez.',
+  },
+  {
+    id: 's17',
+    kategori: 'Yol & Hız',
+    soru: 'Haksız olduğunu düşündüğün bir trafik cezasını %25 indirimden yararlanmak için 15 gün içinde ödedin. Bu durum itiraz hakkını yok eder mi?',
+    secenekler: [
+      'Evet, ödersen suçu kabul etmiş sayılırsın',
+      'Hayır! Kabahatler Kanunu m. 17 gereği indirimli ödeyip yine 15 gün içinde Sulh Ceza’ya itiraz edebilir, kazanırsan paranı geri alırsın',
+      'Sadece yarısına itiraz edebilirsin',
+      'İtiraz süresi 3 güne düşer',
+    ],
+    dogruIndeks: 1,
+    ktk: 'Kabahatler Kanunu Madde 17',
+    aciklama:
+      'Cezayı tebliğden itibaren 30 gün içinde %25 indirimle ödemek, 15 günlük yasal itiraz hakkını ortadan kaldırmaz. Sulh Ceza Hakimliği cezayı iptal ederse ödediğin tutarı vergi dairesinden geri alırsın.',
+  },
+  {
+    id: 's18',
+    kategori: 'Yol & Hız',
+    soru: '2026 güncel KTK Madde 51 düzenlemesine göre yerleşim yeri içinde (50 km/s) ve yerleşim yeri dışında (110 km/s) hız cezası kaç km/s aşımla başlar?',
+    secenekler: [
+      'Her yerde eski %10 oranıyla',
+      'Yerleşim içinde 6 km/s, yerleşim dışında 11 km/s aşım ile başlar',
+      'Her yerde 1 km/s aşımla başlar',
+      'Her yerde 20 km/s aşımla başlar',
+    ],
+    dogruIndeks: 1,
+    ktk: 'KTK Madde 51 (7574 Sayılı Kanun)',
+    aciklama:
+      '7574 sayılı Kanun ile eski %10–%30–%50 yüzde sistemi kaldırıldı; doğrudan aşılan km/s bazlı 9 kademeli sisteme geçildi. Yerleşim içinde 6 km/s, yerleşim dışında 11 km/s aşımdan itibaren 2.000 TL’den başlayan kademeler uygulanır.',
+  },
 ];

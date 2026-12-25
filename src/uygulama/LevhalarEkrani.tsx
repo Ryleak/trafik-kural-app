@@ -222,7 +222,7 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
                 id="levha-ara"
                 type="search"
                 class="girdi"
-                placeholder="Levha adı veya kodu ara… (ör. dur, yaya, park, TT-3)"
+                placeholder="Levha adı veya kodu… (dur, park, TT-3)"
                 value={sorgu}
                 onInput={(e) => setSorgu((e.target as HTMLInputElement).value)}
               />

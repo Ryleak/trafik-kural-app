@@ -12,7 +12,8 @@
 - **Güncel Hız Sınırları & Takip Mesafesi Hesaplayıcı:** Araç sınıflarına göre hız tablosu, %10 radar toleransı ve hız kaydırıcısıyla anlık takip / kuru-ıslak duruş mesafesi.
 - **İnce Detaylar:** 30 m / 150 m reflektör kuralı, kaza tespit tutanağı vs polisin zorunlu olduğu haller, alkol promil sınırları (0.50 / 0.20), aday sürücü 75 puan kuralı, güncel kış lastiği dönemi (15 Kasım – 15 Nisan), sivil araçla acil hasta taşıma, sis farı ve sol şerit işgali.
 - **Trafik İşaret Levhaları (43 KGM SVG Levha + Hızlı Levha Oyunu):** Tehlike Uyarı (T), Trafik Tanzim (TT), Durma & Park (P) ve Bilgi (B) levhaları — anlık arama, detay açıklamaları ve seri puanlı levha tanıma oyunu.
-- **15 Soruluk Senaryo Testi + Yanlışlarım Havuzu:** KTK madde dayanaklı anlık açıklamalar ve yanlış yapılan soruları otomatik kaydedip tekrar çözdüren akıllı havuz.
+- **Trafik Cezaları ve Sürücü Hakları (2026 Güncel):** 7574 sayılı Kanun ile güncellenen **9 kademeli hız cezası hesaplayıcısı** (şehir içi +6 km/s, şehir dışı +11 km/s), gizli radar/uyarı levhası, gece görünürlük, kalibrasyon ve memur sertifikası şartları, **Fahri Trafik Müfettişi (FTM)** sınırları ve delil itirazı, hatalı park & çekici hakları (sürücü gelirse indirme zorunluluğu), 15 günlük itiraz + 30 günlük %25 indirimle ödeyip itiraz hakkı ve tek tıkla kopyalanabilir **Sulh Ceza Hakimliği / UYAP dilekçe taslağı**.
+- **18 Soruluk Senaryo Testi + Yanlışlarım Havuzu:** KTK madde dayanaklı anlık açıklamalar ve yanlış yapılan soruları otomatik kaydedip tekrar çözdüren akıllı havuz.
 
 ## Teknolojiler
 

@@ -167,9 +167,7 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--cam);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: var(--yuz);
   border-bottom: 1px solid var(--cizgi);
   padding-top: env(safe-area-inset-top);
 }
@@ -393,7 +391,7 @@ h3 {
 }
 
 .cip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 999px;
   background: var(--yuz);
@@ -432,18 +430,19 @@ h3 {
 
 .mod-anahtar {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: 16px;
   background: var(--yuz2);
   border: 1px solid var(--cizgi);
   gap: 2px;
 }
 
 .mod-secim {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
-  font-size: 0.84rem;
+  border-radius: 13px;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--soluk);
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -468,7 +467,33 @@ h3 {
 }
 
 .levha-oyun-kart {
-  max-width: 560px;
+  width: 100%;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.tikla-etiket {
+  min-height: 36px;
+  padding: 6px 12px;
+  transition: transform 0.1s ease;
+}
+
+.tikla-etiket:active {
+  transform: scale(0.97);
+}
+
+.dilekce-onizleme {
+  background: var(--yuz);
+  border: 1px solid var(--cizgi);
+  border-radius: 12px;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 340px;
+  overflow-y: auto;
 }
 
 .cevap-serit {
@@ -781,8 +806,8 @@ h3 {
 }
 
 .mini-ok-dugme {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--yuz2);
   border: 1px solid var(--cizgi);
