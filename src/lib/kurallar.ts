@@ -1,0 +1,596 @@
+export interface HiyerarsiBasamagi {
+  sira: number;
+  baslik: string;
+  ozet: string;
+  ornek: string;
+  renkSinifi: 'tehlike' | 'uyari' | 'ana' | 'basari' | 'soluk';
+}
+
+export const ONCELIK_HIYERARSISI: HiyerarsiBasamagi[] = [
+  {
+    sira: 1,
+    baslik: 'Trafik Polisi / Görevlisi',
+    ozet: 'Her zaman en üsttedir. Kırmızı ışığı da, levhaları da geçersiz kılar.',
+    ornek: 'Işık kırmızı yanıyor ama polis “geç” işareti yapıyorsa geçersin; yeşil yanıyor ama “dur” diyorsa durursun.',
+    renkSinifi: 'tehlike',
+  },
+  {
+    sira: 2,
+    baslik: 'Işıklı Trafik İşaretleri',
+    ozet: 'Polis yoksa lambalar geçerlidir. Levhalardan önceliklidir.',
+    ornek: 'Kavşakta “DUR” levhası var ama trafik lambası yeşil yanıyorsa durmadan geçersin (lamba arızalı veya kapalıysa levha devreye girer).',
+    renkSinifi: 'uyari',
+  },
+  {
+    sira: 3,
+    baslik: 'Trafik İşaret Levhaları',
+    ozet: 'Polis ve çalışan ışık yoksa levhalar belirleyicidir.',
+    ornek: 'Sağdan araç gelse bile önünde “Ana Yol” levhası varsa ve sağdakinde “Yol Ver / DUR” varsa öncelik senindir.',
+    renkSinifi: 'ana',
+  },
+  {
+    sira: 4,
+    baslik: 'Yol Çizgileri ve Yer İşaretleri',
+    ozet: 'Asfalt üzerindeki oklar, kesikli/devamlı çizgiler ve yaya geçitleri.',
+    ornek: 'Şerit okları dönüş zorunluluğunu, devamlı çizgi sollama yasağını bildirir.',
+    renkSinifi: 'basari',
+  },
+  {
+    sira: 5,
+    baslik: 'Genel Trafik Kuralları',
+    ozet: 'Hiçbir işaret yoksa kanunun varsayılan kuralları çalışır.',
+    ornek: 'Kontrolsüz 4 yolda sağdaki araç geçer; dönel kavşakta göbek içindeki araç geçer.',
+    renkSinifi: 'soluk',
+  },
+];
+
+export interface KritikKuralOzeti {
+  id: string;
+  baslik: string;
+  soru: string;
+  netCevap: string;
+  ktk: string;
+  hedefSekme: 'kavsak' | 'kurallar' | 'levhalar';
+  hedefBolum?: string;
+  vurgu: 'tehlike' | 'uyari' | 'ana' | 'basari';
+}
+
+export const KRITIK_KURALLAR: KritikKuralOzeti[] = [
+  {
+    id: 'dortyol-sag',
+    baslik: '4 Yolda Sağdaki mi Geçer?',
+    soru: 'İşaretsiz kavşakta kim kime yol verir?',
+    netCevap:
+      'İkisi de düz giden eşit motorlu araçsa EVET, sağdaki geçer. Ama sağdaki traktör, iş makinesi veya bisikletse otomobil geçer! 4 araç aynı anda gelirse kilit açılana kadar biri el işaretiyle yol verir.',
+    ktk: 'KTK Madde 57/c',
+    hedefSekme: 'kavsak',
+    hedefBolum: 'kontrolsuz-sag',
+    vurgu: 'ana',
+  },
+  {
+    id: 'ambulans',
+    baslik: 'Ambulans Gelince Ne Yapılır?',
+    soru: 'Kırmızı ışıkta geçilir mi? Fermuar nasıl açılır?',
+    netCevap:
+      '2 şeritte sol sola, sağ sağa; 3 şeritte sadece EN SOL sola, ORTA ve SAĞ sağa yanaşır. Kırmızı ışıkta 1-2 m kontrollü yer aç, kavşağa fırlama. EDS ceza yazarsa 15 günde UYAP’tan iptal ettirilir.',
+    ktk: 'KTK Madde 71',
+    hedefSekme: 'kavsak',
+    hedefBolum: 'fermuar-sistemi',
+    vurgu: 'tehlike',
+  },
+  {
+    id: 'yaya-haklari',
+    baslik: 'Yaya Hakları Sadece Çizgide mi?',
+    soru: 'Yaya geçidi yoksa yol aracın mı?',
+    netCevap:
+      'HAYIR! Yaya geçidi ve okul geçidinde mutlak duruş şarttır; ayrıca sağa veya sola dönüş yaparken döndüğün sokakta çizgi olmasa bile karşıya geçen yayaya yol vermek zorundasın.',
+    ktk: 'KTK Madde 74 & 53',
+    hedefSekme: 'kurallar',
+    hedefBolum: 'yaya-bolumu',
+    vurgu: 'basari',
+  },
+  {
+    id: 'sari-yanip-sonme',
+    baslik: 'Sarı Lamba Yanıp Sönmesi Nedir?',
+    soru: 'Durmak zorunlu mu, kırmızı yanıp sönerse ne farkı var?',
+    netCevap:
+      'Fasılalı (yanıp sönen) SARI = “Yol Ver” levhası: yavaşla, kontrol et, durman gerekmez. Fasılalı KIRMIZI = “DUR” levhası: tekerleklerin tamamen durmalı, yolu kontrol edip sonra geçmelisin.',
+    ktk: 'KTY Madde 26',
+    hedefSekme: 'kurallar',
+    hedefBolum: 'isik-bolumu',
+    vurgu: 'uyari',
+  },
+  {
+    id: 'donel-gobek',
+    baslik: 'Dönel Kavşakta (Göbekte) Kim Geçer?',
+    soru: 'Göbeğe giren sağdaki araç mı, göbekte dönen mi?',
+    netCevap:
+      'Her zaman GÖBEK İÇİNDE DÖNEN araç önceliklidir! Senin solundan gelse bile göbeğe girmeden ona yol vermek zorundasın. Dönel kavşakta sağdaki araç kuralı çalışmaz.',
+    ktk: 'KTK Madde 57/b-6',
+    hedefSekme: 'kavsak',
+    hedefBolum: 'donel-kavsak',
+    vurgu: 'ana',
+  },
+  {
+    id: 'park-duraklama',
+    baslik: 'Duraklama, Park ve 5m / 15m Kuralı',
+    soru: 'Dörtlü yakıp 2 dk durmak serbest mi?',
+    netCevap:
+      '5 dakikaya kadar yolcu/yük indirmek duraklamadır; 5 dakikayı geçerse park sayılır. Kavşak ve hidrantlara 5 m, durak ve levhalara 15 m mesafede yasaktır. Çift sırada dörtlü yakmak yasal değildir.',
+    ktk: 'KTK Madde 60 & 61',
+    hedefSekme: 'kurallar',
+    hedefBolum: 'park-bolumu',
+    vurgu: 'uyari',
+  },
+];
+
+export const KONTROLSUZ_SUZGEC = [
+  {
+    adim: 1,
+    baslik: 'Geçiş Üstünlüğü (CİPS)',
+    aciklama: 'Görev halinde siren/tepe lambası açık Ambulans, İtfaiye, Polis, AFAD her zaman ilk geçer.',
+  },
+  {
+    adim: 2,
+    baslik: 'Tramvay (Raylı Sistem)',
+    aciklama: 'Aksine işaret yoksa doğru geçmekte olan tramvay diğer tüm araçlardan önce geçer.',
+  },
+  {
+    adim: 3,
+    baslik: 'Dönel Kavşak & Tali Yol',
+    aciklama: 'Dönel kavşak içindeki araç, kavşağa girenlere; bölünmüş/ana yoldaki araç, tali yoldan veya mülkten çıkana göre önceliklidir.',
+  },
+  {
+    adim: 4,
+    baslik: 'Araç Sınıfı İstisnası',
+    aciklama: 'Motorsuz araçlar (bisiklet vb.) tüm motorlulara; lastik tekerlekli traktör ve iş makineleri diğer motorlu araçlara (sağdan gelseler bile!) yol verir.',
+  },
+  {
+    adim: 5,
+    baslik: 'Düz Giden vs Dönen',
+    aciklama: 'Sağa veya sola dönüş yapan araçlar, doğru geçmekte olan (düz giden) araçlara yol verir. Sola dönen, karşıdan gelen sağa dönene de yol verir.',
+  },
+  {
+    adim: 6,
+    baslik: 'Sağdan Gelen Araç',
+    aciklama: 'Yukarıdaki tüm şartlar eşitse (ör. iki düz giden otomobil), soldaki araç sağdan gelen araca yol verir.',
+  },
+] as const;
+
+export const GECIS_USTUNLUGU_SIRASI = [
+  { sira: 1, arac: 'Cankurtaran (112 Ambulans)', detay: 'Yaralı veya acil hasta taşıyan araçlar (organ/kan nakli dahil).' },
+  { sira: 2, arac: 'İtfaiye ve Orman Yangın Araçları', detay: 'Yangın ve kurtarma görevine giden itfaiye ekipleri.' },
+  { sira: 3, arac: 'Zabıta / Kolluk (Polis, Jandarma)', detay: 'Sanık/hükümlü takip eden veya acil asayiş olayına giden kolluk araçları.' },
+  { sira: 4, arac: 'Trafik Görevli Araçları', detay: 'Trafik suçu işleyip kaçanı takip eden veya kaza yerine giden trafik polisi.' },
+  { sira: 5, arac: 'Afet ve Acil Durum (AFAD)', detay: 'Afet, deprem ve acil kurtarma görevindeki sivil savunma araçları.' },
+  { sira: 6, arac: 'Devlet Üst Makam Koruma Araçları', detay: 'Koruma altındaki devlet büyüklerinin eskortlu konvoyları.' },
+  { sira: 7, arac: 'Yönetmelikle Belirlenen Özel Görev Araçları', detay: 'Kar/buz mücadele, doğalgaz/elektrik acil müdahale gibi görev araçları.' },
+] as const;
+
+export interface TrafikIsigiModu {
+  id: string;
+  ad: string;
+  kisaEtiket: string;
+  levhaKarsiligi: string;
+  kirmizi: 'kapali' | 'sabit' | 'yanip';
+  sari: 'kapali' | 'sabit' | 'yanip';
+  yesil: 'kapali' | 'sabit' | 'ok';
+  neYapmali: string;
+  detay: string;
+  uyari?: string;
+}
+
+export const TRAFIK_ISIGI_MODLARI: TrafikIsigiModu[] = [
+  {
+    id: 'fasilali-sari',
+    ad: 'Fasılalı (Yanıp Sönen) Sarı Işık',
+    kisaEtiket: 'Yanıp Sönen Sarı',
+    levhaKarsiligi: 'YOL VER levhası ile aynı anlamdadır',
+    kirmizi: 'kapali',
+    sari: 'yanip',
+    yesil: 'kapali',
+    neYapmali: 'Yavaşla, kavşağı dikkatle kontrol et, yol müsaitse durmadan dikkatlice geç.',
+    detay:
+      'Uyarı ve ikaz ışığıdır. Genellikle gece saatlerinde trafiğin azaldığı kavşaklarda veya tehlikeli geçitlerde yanar. Mutlak duruş gerektirmez; ancak geçiş hakkı olan araç veya yaya varsa yol verirsin.',
+    uyari: 'Sık hata: Yeşil ışık gibi tam hız geçmek veya fasılalı kırmızı ile karıştırmak.',
+  },
+  {
+    id: 'fasilali-kirmizi',
+    ad: 'Fasılalı (Yanıp Sönen) Kırmızı Işık',
+    kisaEtiket: 'Yanıp Sönen Kırmızı',
+    levhaKarsiligi: 'DUR levhası ile aynı anlamdadır',
+    kirmizi: 'yanip',
+    sari: 'kapali',
+    yesil: 'kapali',
+    neYapmali: 'Önce MUTLAKA tam duruş yap (tekerlekler dursun), sağı solu kontrol et, yol açıksa geç.',
+    detay:
+      'Yolun kontrolsüz geçişe kapalı olduğunu bildirir. Yavaşlayıp geçmek kural ihlalidir! Tam duruş yaptıktan sonra diğer yönlerden gelen geçiş hakkına sahip araçlara ve yayalara yol verip güvenle hareket edersin.',
+    uyari: 'Dikkat: Fasılalı sarıdan farkı, yol boş görünse bile TAM DURUŞ zorunluluğudur.',
+  },
+  {
+    id: 'sabit-kirmizi',
+    ad: 'Sabit Kırmızı Işık',
+    kisaEtiket: 'Kırmızı',
+    levhaKarsiligi: 'Yol trafiğe tamamen kapalıdır',
+    kirmizi: 'sabit',
+    sari: 'kapali',
+    yesil: 'kapali',
+    neYapmali: 'Dur çizgisinden veya yaya geçidinden önce tamamen dur ve yeşil yanana kadar bekle.',
+    detay:
+      'Trafik polisi geç işareti vermedikçe kırmızı ışıkta geçmek kesinlikle yasaktır. Dur çizgisini aşıp yaya geçidinin üzerinde beklemek de ihlal sayılır.',
+  },
+  {
+    id: 'kirmizi-sari',
+    ad: 'Kırmızı + Sarı Birlikte',
+    kisaEtiket: 'Kırmızı + Sarı',
+    levhaKarsiligi: 'Yol trafiğe açılmak üzeredir',
+    kirmizi: 'sabit',
+    sari: 'sabit',
+    yesil: 'kapali',
+    neYapmali: 'Henüz hareket etme; vitesi hazırla, aynaları ve kavşakta kalan araç/yayaları kontrol et.',
+    detay:
+      'Sadece hazırlanma işaretidir. Yeşil ışık tam yanmadan kalkış yapmak kırmızı ışık ihlali ve kaza riski doğurur.',
+  },
+  {
+    id: 'yesil-sonrasi-sari',
+    ad: 'Yeşil Sonrası Sabit Sarı Işık',
+    kisaEtiket: 'Sabit Sarı',
+    levhaKarsiligi: 'Yol trafiğe kapanmak üzeredir',
+    kirmizi: 'kapali',
+    sari: 'sabit',
+    yesil: 'kapali',
+    neYapmali: 'Dur çizgisine ulaşmadıysan güvenle yavaşlayıp DUR. Zaten kavşağa girdiysen kavşağı hemen boşalt.',
+    detay:
+      'Sarı ışık “gaza bas yetiş” ışığı değildir! Emniyetli şekilde durabilecek mesafedeysen durman gerekir; ancak ani fren arkadan çarpma riski yaratacak kadar yakınsan kavşağı dikkatle terk edersin.',
+  },
+  {
+    id: 'oklu-yesil',
+    ad: 'Ok İşaretli Yeşil Işık',
+    kisaEtiket: 'Oklu Yeşil',
+    levhaKarsiligi: 'Yalnızca okun gösterdiği yön serbesttir',
+    kirmizi: 'kapali',
+    sari: 'kapali',
+    yesil: 'ok',
+    neYapmali: 'Sadece ok yönünde (ör. sağa veya sola) dönüş yapabilirsin; düz gitmek için ana yeşili bekle.',
+    detay:
+      'Dönüş şeridinde ayrı oklu lamba varsa o yön ana ışıktan bağımsız yönetilir. Ok kırmızı yanıyorsa ana ışık yeşil olsa bile o yöne dönülemez!',
+  },
+];
+
+export interface YayaKurali {
+  baslik: string;
+  durum: string;
+  kural: string;
+  yanlisBilinen: string;
+  ktk: string;
+}
+
+export const YAYA_KURALLARI: YayaKurali[] = [
+  {
+    baslik: 'Işıksız Yaya ve Okul Geçidi',
+    durum: 'Trafik lambası veya polis yok, ama yaya geçidi çizgisi/levhası var.',
+    kural:
+      'Sürücü yaklaşırken hızını azaltır; geçitten geçen VEYA geçmek üzere bekleyen yaya varsa DURARAK ilk geçiş hakkını vermek zorundadır.',
+    yanlisBilinen: '“Yaya henüz adım atmadı, ben geçeyim” demek yanlıştır — bekleyen yayaya da durulur.',
+    ktk: 'KTK Madde 74',
+  },
+  {
+    baslik: 'Çizgisiz Kavşak Dönüşleri (En Çok Bilinmeyen!)',
+    durum: 'Sağa veya sola dönüş yapıyorsun; girdiğin sokakta yaya geçidi çizgisi yok.',
+    kural:
+      'Dönüş yapan sürücü, girdiği yolun kavşak giriş/çıkışından karşıya geçmekte olan yayalara — çizgi veya levha olmasa bile — durarak yol vermek zorundadır!',
+    yanlisBilinen: '“Burada beyaz çizgi yok, yaya beklesin” anlayışı hukuken yanlıştır ve sürücü kusurludur.',
+    ktk: 'KTK Madde 53 & 74',
+  },
+  {
+    baslik: 'Yaya Geçidi Yanında Öndeki Aracı Sollama Yasağı',
+    durum: 'Yan şeritteki araç yaya geçidi önünde yavaşladı veya durdu.',
+    kural:
+      'Onun yanından hızla geçmek KESİNLİKLE YASAKTIR! O araç senin göremediğin bir yayaya yol veriyor olabilir; sen de durmalısın.',
+    yanlisBilinen: 'Durmuş aracın önünü görmeden yan şeritten basıp geçmek en ölümcül şehir içi kaza sebebidir.',
+    ktk: 'KTK Madde 54 & 74',
+  },
+  {
+    baslik: 'Yayanın Kendi Sorumlulukları (100 Metre Kuralı)',
+    durum: 'Yaya geçidi, alt/üst geçit veya kavşak 100 metre mesafede mevcut.',
+    kural:
+      '100 metre içinde yaya geçidi veya kavşak varsa yaya orayı kullanmak zorundadır. Geçit yoksa yaya, yaklaşan araçların mesafe ve hızını gözeterek en kısa yoldan karşıya geçebilir.',
+    yanlisBilinen: 'Yaya önceliği, yayanın trafik akarken aniden yola fırlaması anlamına gelmez; iki tarafın da dikkat yükümlülüğü vardır.',
+    ktk: 'KTK Madde 68',
+  },
+];
+
+export interface PolisHareketi {
+  id: string;
+  ad: string;
+  anlam: string;
+  aciklama: string;
+  duduk?: string;
+}
+
+export const POLIS_HAREKETLERI: PolisHareketi[] = [
+  {
+    id: 'omuz-acik',
+    ad: 'Kollar Yana Açık (Omuz İstikameti)',
+    anlam: 'Omuz yönündekiler GEÇER, ön ve arkadakiler DURUR',
+    aciklama:
+      'Polisin sağ ve sol kol istikametindeki (omuz hizasındaki) trafik akışı serbesttir. Polisin yüzüne (önüne) ve sırtına (arkasına) bakan araçlar mutlaka durur.',
+  },
+  {
+    id: 'tek-kol-yukari',
+    ad: 'Bir Kol Dik Yukarı Kaldırılmış',
+    anlam: 'Bütün yönler için İKAZ (Sarı Işık)',
+    aciklama:
+      'Kavşak dışındaki tüm araçlar durur. Zaten kavşak içinde bulunan araçlar kavşağı hızla boşaltır. Birazdan trafik yönü değişecektir.',
+  },
+  {
+    id: 'yavaslat',
+    ad: 'Kol 45°–90° Aşağı Yukarı Sallanır',
+    anlam: 'Trafiği YAVAŞLAT',
+    aciklama:
+      'Polis akış yönüne cephesi dönük şekilde avuç içi yere bakar vaziyette kolunu omuz hizasından aşağı yukarı yavaşça sallar.',
+  },
+  {
+    id: 'hizlandir',
+    ad: 'Kol Dirsekten Kırılıp Kendine Çekilir',
+    anlam: 'Trafiği HIZLANDIR / Seri Geç',
+    aciklama:
+      'Polis akış yönüne yan dönük durur; kolunu yere paralel uzatıp dirsekten yukarı-kendine doğru seri şekilde büker.',
+    duduk: 'Kısa ve seri düdük sesiyle desteklenir.',
+  },
+  {
+    id: 'saga-cek',
+    ad: 'İşaret Edip Kenarı Gösterme',
+    anlam: 'SAĞA (veya SOLA) ÇEK VE DUR',
+    aciklama:
+      'Polis ilgili aracı eliyle veya ışıklı çubukla işaret ederek yolun sağ/sol kenarına yanaşmasını ve durmasını ister.',
+    duduk: 'Uzun, güçlü ve kesiksiz düdük = DUR!',
+  },
+];
+
+export interface YolCizgisi {
+  id: string;
+  tip: 'kesikli' | 'devamli' | 'karma-solla' | 'karma-yasak' | 'cift-devamli' | 'sari-kenar';
+  ad: string;
+  sollama: string;
+  izin: 'serbest' | 'yasak' | 'kosullu';
+  aciklama: string;
+}
+
+export const YOL_CIZGILERI: YolCizgisi[] = [
+  {
+    id: 'kesikli',
+    tip: 'kesikli',
+    ad: 'Kesikli Çizgi',
+    sollama: 'Kurallara uyarak serbest',
+    izin: 'serbest',
+    aciklama: 'Görüş açıksa, karşıdan araç gelmiyorsa ve sinyal vererek öndeki araç sollanabilir, şerit değiştirilebilir.',
+  },
+  {
+    id: 'devamli',
+    tip: 'devamli',
+    ad: 'Devamlı (Düz) Çizgi',
+    sollama: 'Kesinlikle yasak',
+    izin: 'yasak',
+    aciklama: 'Bu çizginin üzerinden geçmek, karşı şeride çıkmak ve sollama yapmak yasaktır. Görüşün tehlikeli olduğu yerlerdedir.',
+  },
+  {
+    id: 'karma-solla',
+    tip: 'karma-solla',
+    ad: 'Yan Yana Çizgi (Sana Yakın Olan Kesikli)',
+    sollama: 'Senin yönün için serbest',
+    izin: 'kosullu',
+    aciklama: 'Kural çok basit: Aracına EN YAKIN olan çizgiye uy! Sana yakın çizgi kesikli olduğu için görüş uygunsa sollayabilirsin; karşı yön sollayamaz.',
+  },
+  {
+    id: 'karma-yasak',
+    tip: 'karma-yasak',
+    ad: 'Yan Yana Çizgi (Sana Yakın Olan Devamlı)',
+    sollama: 'Senin yönün için yasak',
+    izin: 'yasak',
+    aciklama: 'Sana yakın olan çizgi düz olduğu için senin şeridinden sollama yasaktır; karşı yön kendi tarafı kesikli olduğu için sollayabilir.',
+  },
+  {
+    id: 'cift-devamli',
+    tip: 'cift-devamli',
+    ad: 'Çift Devamlı Çizgi',
+    sollama: 'İki yön için de yasak (Bölünmüş yol etkisi)',
+    izin: 'yasak',
+    aciklama: 'Yolu fiziki bariyer gibi ikiye ayırır. Hiçbir yöndeki araç çizgiyi aşıp karşı şeride geçemez.',
+  },
+  {
+    id: 'sari-kenar',
+    tip: 'sari-kenar',
+    ad: 'Sarı Çizgiler (Yol Kenarı / Çalışma)',
+    sollama: 'Geçici düzenleme veya Park Yasağı',
+    izin: 'kosullu',
+    aciklama: 'Şerit içindeki sarı çizgiler yol yapım/bakım dönemindeki geçici şeritleri gösterir (beyazın önüne geçer). Kaldırım/kenardaki sarı çizgi park ve duraklama yasağını bildirir.',
+  },
+];
+
+export const SOLLAMA_YASAK_YERLER = [
+  'Görüşün yetersiz olduğu tepe üstleri ve dönemeçler (virajlar)',
+  'Yaya ve okul geçitlerine yaklaşırken ve geçit üzerinde',
+  'Kavşaklarda, kavşak yaklaşımlarında ve demiryolu geçitlerinde',
+  'İki yönlü trafiğin kullanıldığı köprü ve tünellerde',
+  'Sollama yasağı levhası (TT-27) veya devamlı yol çizgisi bulunan kesimlerde',
+  'Öndeki araç zaten başka bir aracı sollamaya başlamışsa veya sola dönüş sinyali vermişse',
+  'Arkadan gelen bir araç seni sollamaya geçmişse',
+] as const;
+
+export const PARK_MESAFELERI = [
+  { mesafe: '5 m', yer: 'Kavşaklar, tüneller, köprüler ve bağlantı yolları (yerleşim içi)', disi: 'Yerleşim dışı: 100 m' },
+  { mesafe: '5 m', yer: 'Yangın muslukları (hidrantlar) — her iki yönden', disi: 'Acil itfaiye erişimi' },
+  { mesafe: '5 m', yer: 'Kamu binaları, okul, hastane giriş-çıkış kapıları', disi: 'Her iki yönden' },
+  { mesafe: '15 m', yer: 'Trafik işaret levhalarına yaklaşım yönünde (yerleşim içi)', disi: 'Yerleşim dışı: 100 m' },
+  { mesafe: '15 m', yer: 'Otobüs, tramvay ve taksi durak levhaları (her iki yönden)', disi: 'Durak içi tamamen yasak' },
+] as const;
+
+export interface HizSiniriSatiri {
+  arac: string;
+  sinif: string;
+  sehirIci: number;
+  ciftYonlu: number;
+  bolunmus: number;
+  otoyolKgm: number;
+  otoyolYid: number;
+}
+
+export const HIZ_SINIRLARI: HizSiniriSatiri[] = [
+  {
+    arac: 'Otomobil (M1)',
+    sinif: 'Binek otomobiller',
+    sehirIci: 50,
+    ciftYonlu: 90,
+    bolunmus: 110,
+    otoyolKgm: 130,
+    otoyolYid: 140,
+  },
+  {
+    arac: 'Minibüs / Otobüs (M2, M3)',
+    sinif: 'Yolcu taşıtları',
+    sehirIci: 50,
+    ciftYonlu: 80,
+    bolunmus: 90,
+    otoyolKgm: 100,
+    otoyolYid: 100,
+  },
+  {
+    arac: 'Panelvan (N1)',
+    sinif: 'Azami 3.5 ton yük',
+    sehirIci: 50,
+    ciftYonlu: 85,
+    bolunmus: 100,
+    otoyolKgm: 110,
+    otoyolYid: 110,
+  },
+  {
+    arac: 'Kamyonet (N1)',
+    sinif: 'Açık/kapalı kasa kamyonet',
+    sehirIci: 50,
+    ciftYonlu: 80,
+    bolunmus: 85,
+    otoyolKgm: 95,
+    otoyolYid: 95,
+  },
+  {
+    arac: 'Kamyon / Çekici (N2, N3)',
+    sinif: 'Ağır yük taşıtları',
+    sehirIci: 50,
+    ciftYonlu: 80,
+    bolunmus: 85,
+    otoyolKgm: 90,
+    otoyolYid: 90,
+  },
+  {
+    arac: 'Motosiklet (L3)',
+    sinif: 'İki tekerlekli motorlu',
+    sehirIci: 50,
+    ciftYonlu: 80,
+    bolunmus: 90,
+    otoyolKgm: 100,
+    otoyolYid: 100,
+  },
+];
+
+export interface InceDetayKurali {
+  id: string;
+  baslik: string;
+  ktk: string;
+  vurgu: 'tehlike' | 'uyari' | 'ana' | 'basari';
+  ozet: string;
+  maddeler: string[];
+}
+
+export const INCE_DETAY_KURALLARI: InceDetayKurali[] = [
+  {
+    id: 'reflektor-ariza',
+    baslik: 'Arıza Anında Reflektör (30 m / 150 m Kuralı)',
+    ktk: 'KTY Madde 135',
+    vurgu: 'uyari',
+    ozet: 'Aracın yolda arızalandığında arkadan gelenlerin seni zamanında görmesi hayat kurtarır.',
+    maddeler: [
+      'Dörtlü ikaz lambalarını yak, aracı mümkünse emniyet şeridine veya bankete çek.',
+      'Normal yolda reflektör diğer sürücüler tarafından en az 150 metreden net görülecek şekilde yerleştirilir.',
+      'Viraj (dönemeç) ve tepe üstü gibi görüşün kapalı olduğu yerlerde aracın en az 30’ar metre önüne ve arkasına konur.',
+      'Gece araçtan inerken mümkünse fosforlu yelek giy ve yol içinde bekleme, bariyer dışına çık.',
+    ],
+  },
+  {
+    id: 'kaza-tutanak-polis',
+    baslik: 'Kaza Anında Ne Yapılır? Polisin Zorunlu Olduğu Haller',
+    ktk: 'KTK Madde 81 & SBM',
+    vurgu: 'tehlike',
+    ozet: 'Yalnız maddi hasar varsa ve taraflar anlaşıyorsa polis beklemeden Kaza Tespit Tutanağı doldurulur. Ancak şu hallerde 112 (Polis/Jandarma) çağırmak ZORUNLUDUR:',
+    maddeler: [
+      'Hafif dahi olsa yaralanma veya ölüm varsa',
+      'Sürücülerden birinde alkol, uyuşturucu veya akıl sağlığı şüphesi varsa',
+      'Ehliyetsiz, yetersiz sınıf ehliyetli veya 18 yaşından küçük sürücü varsa',
+      'Araçlardan birinin Zorunlu Trafik Sigortası yoksa',
+      'Kamu malına (elektrik direği, bariyer, trafik levhası) veya üçüncü şahıs mülküne zarar geldiyse',
+      'Taraflar kazanın oluş şekli konusunda anlaşamıyorsa (Anlaşmalı maddi hasarda araçları kaldırmadan önce plakalar ve geniş açı fotoğraflanır!).',
+    ],
+  },
+  {
+    id: 'alkol-aday',
+    baslik: 'Alkol Promil Sınırı ve Aday (Stajyer) Sürücü Kuralları',
+    ktk: 'KTK Madde 48 & Ek Madde 17',
+    vurgu: 'tehlike',
+    ozet: 'Sürücü grubuna göre yasal alkol sınırı değişir; ilk 2 yıllık aday sürücülükte kurallar çok daha katıdır.',
+    maddeler: [
+      'Hususi otomobil sürücüleri için yasal sınır: 0.50 promil.',
+      'Ticari araç (taksi, kamyon, otobüs, minibüs), motosiklet ve resmi araç sürücüleri için sınır: 0.20 promil.',
+      'Aday (stajyer) sürücülerde araç fark etmeksizin sınır 0.20 promildir — tek ihlalde ehliyet doğrudan İPTAL edilir.',
+      '2 yıllık aday sürede toplam 75 ceza puanına ulaşmak, 3 kez kırmızı ışık veya 3 kez hız/emniyet kemeri/yaya geçidi ihlali yapmak da ehliyeti tamamen iptal ettirir.',
+    ],
+  },
+  {
+    id: 'far-sol-serit',
+    baslik: 'Sis Farı, Uzun Far ve Sol Şerit İşgali',
+    ktk: 'KTK Madde 64 & 46',
+    vurgu: 'ana',
+    ozet: 'Günlük trafikte en çok gözden kaçan ama hem güvenliği bozan hem ceza puanı yazdıran 3 kural:',
+    maddeler: [
+      'Sis farları SADECE sis, kar ve şiddetli yağmurda yakılır; açık havada yakmak yasaktır (para cezası + 15 ceza puanı).',
+      'Karşıdan araç gelirken, öndeki aracı takip ederken ve aydınlatması yeterli yollarda uzun farları kısaya indir.',
+      'Sol şerit yalnızca sollama (geçme) içindir! Sollama bitince sağa geçmemek (sol şeridi sürekli işgal etmek) yasaktır (para cezası + 20 ceza puanı).',
+      'Emniyet şeridi sadece arıza ve acil araçlar içindir; yoğun trafikte emniyet şeridine girmek ambulansın yolunu tıkar ve ağır cezalıdır.',
+    ],
+  },
+];
+
+export interface TakipHesabi {
+  hiz: number;
+  enAzTakipMetre: number;
+  tehlikeliMaddeMetre: number;
+  tepkimeMetre: number;
+  kuruDurmaMetre: number;
+  islakDurmaMetre: number;
+  yuzdeOnTolerans: number;
+}
+
+/**
+ * KTK Madde 56 takip mesafesi ve yaklaşık durma mesafesi hesabı.
+ * - Takip mesafesi en az hızın yarısı (metre) / 2 saniyelik yol.
+ * - Tehlikeli madde taşıyan araçlarda en az 50 m.
+ * - Tepkime süresi ~1 sn (~v / 3.6), kuru fren mesafesi ~v^2 / (254 * 0.7), ıslak ~v^2 / (254 * 0.4).
+ */
+export function takipMesafesiHesapla(hizKmSaat: number): TakipHesabi {
+  const hiz = Math.max(10, Math.min(180, Math.round(hizKmSaat)));
+  const enAzTakipMetre = Math.round(hiz / 2);
+  const tehlikeliMaddeMetre = Math.max(50, enAzTakipMetre);
+  const tepkimeMetre = Math.round(hiz / 3.6);
+  const kuruFren = Math.round((hiz * hiz) / (254 * 0.7));
+  const islakFren = Math.round((hiz * hiz) / (254 * 0.4));
+  const yuzdeOnTolerans = Math.floor(hiz * 1.1);
+
+  return {
+    hiz,
+    enAzTakipMetre,
+    tehlikeliMaddeMetre,
+    tepkimeMetre,
+    kuruDurmaMetre: tepkimeMetre + kuruFren,
+    islakDurmaMetre: tepkimeMetre + islakFren,
+    yuzdeOnTolerans,
+  };
+}

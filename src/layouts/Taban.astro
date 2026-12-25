@@ -1,0 +1,45 @@
+---
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
+import '@fontsource-variable/inter';
+import '../stil/tema.css';
+import { UYGULAMA } from '../lib/kimlik';
+import { yol } from '../lib/yol';
+
+interface Props {
+  baslik?: string;
+  aciklama?: string;
+}
+
+const { baslik = `${UYGULAMA.ad} · ${UYGULAMA.altBaslik}`, aciklama = UYGULAMA.aciklama } =
+  Astro.props;
+const adres = new URL(Astro.url.pathname, Astro.site ?? 'https://ryleak.github.io').href;
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{baslik}</title>
+    <meta name="description" content={aciklama} />
+    <meta property="og:title" content={baslik} />
+    <meta property="og:description" content={aciklama} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={UYGULAMA.ad} />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:url" content={adres} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href={adres} />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={UYGULAMA.ad} />
+    <link rel="manifest" href={yol('manifest.webmanifest')} />
+    <link rel="icon" href={yol('ikon.svg')} type="image/svg+xml" />
+    <script is:inline src={yol('tema.js')}></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

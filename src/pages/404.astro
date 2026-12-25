@@ -1,0 +1,18 @@
+---
+import Taban from '../layouts/Taban.astro';
+import { yol } from '../lib/yol';
+---
+
+<Taban baslik="Sayfa Bulunamadı · Yol Rehberi">
+  <main class="bos-sayfa">
+    <div class="bos-kart">
+      <span class="etiket tehlike">404</span>
+      <h1>Aradığınız sayfa bulunamadı</h1>
+      <p class="soluk">
+        Bağlantı değişmiş veya hatalı olabilir. Ana sayfaya dönüp trafik kurallarını ve kavşak
+        simülatörünü kullanabilirsiniz.
+      </p>
+      <a class="dugme" href={yol()}>Ana sayfaya dön</a>
+    </div>
+  </main>
+</Taban>
