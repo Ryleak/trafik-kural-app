@@ -69,10 +69,10 @@ describe('Türkçe arama motoru', () => {
     expect(herSeydeAra('gobek').some((r) => r.hedefId === 'donel-kavsak')).toBe(true);
     expect(herSeydeAra('traktor').some((r) => r.hedefId === 'traktor-bisiklet')).toBe(true);
     expect(herSeydeAra('reflektor').some((r) => r.hedefId === 'detay-bolumu')).toBe(true);
-    expect(herSeydeAra('kalibrasyon').some((r) => r.hedefId === 'cezalar:radar-haklari')).toBe(true);
-    expect(herSeydeAra('fahri mufettis').some((r) => r.hedefId === 'cezalar:ftm-haklari')).toBe(true);
-    expect(herSeydeAra('cekici').some((r) => r.hedefId === 'cezalar:cekici-haklari')).toBe(true);
-    expect(herSeydeAra('uyap').some((r) => r.hedefId === 'cezalar:itiraz-rehberi')).toBe(true);
+    expect(herSeydeAra('kalibrasyon').some((r) => r.sekme === 'cezalar' && r.hedefId === 'radar-haklari')).toBe(true);
+    expect(herSeydeAra('fahri mufettis').some((r) => r.sekme === 'cezalar' && r.hedefId === 'ftm-haklari')).toBe(true);
+    expect(herSeydeAra('cekici').some((r) => r.sekme === 'cezalar' && r.hedefId === 'cekici-haklari')).toBe(true);
+    expect(herSeydeAra('uyap').some((r) => r.sekme === 'cezalar' && r.hedefId === 'itiraz-rehberi')).toBe(true);
   });
 });
 

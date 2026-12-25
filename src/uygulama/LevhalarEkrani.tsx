@@ -29,12 +29,11 @@ function rastgeleLevhaSorusu(haricId?: string): LevhaSorusu {
 }
 
 export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
-  const [gorunum, setGorunum] = useState<'katalog' | 'oyun'>('katalog');
-  const [kategori, setKategori] = useState<'hepsi' | LevhaKategori>('hepsi');
+  const [gorunum, setGorunum] = useState<'katalog' | 'sekil' | 'oyun'>('katalog');
+  const [kategori, setKategori] = useState<'hepsi' | LevhaKategori>('tanzim');
   const [sorgu, setSorgu] = useState('');
   const [secili, setSecili] = useState<TrafikLevhasi | null>(null);
 
-  // Hızlı levha tanıma oyunu durumu
   const [oyunSorusu, setOyunSorusu] = useState<LevhaSorusu>(() => rastgeleLevhaSorusu());
   const [oyunSecilen, setOyunSecilen] = useState<string | null>(null);
   const [seri, setSeri] = useState(0);
@@ -45,6 +44,7 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
     const bulunan = TRAFIK_LEVHALARI.find((l) => l.id === acikLevhaId);
     if (bulunan) {
       setGorunum('katalog');
+      setKategori(bulunan.kategori);
       setSecili(bulunan);
     }
   }, [acikLevhaId]);
@@ -63,7 +63,7 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
 
   const temizSorgu = turkceNormalize(sorgu);
   const filtrelenen = TRAFIK_LEVHALARI.filter((l) => {
-    if (kategori !== 'hepsi' && l.kategori !== kategori) return false;
+    if (!temizSorgu && kategori !== 'hepsi' && l.kategori !== kategori) return false;
     if (!temizSorgu) return true;
     const metin = turkceNormalize([l.kod, l.ad, l.ozet, l.neYapmali, ...l.etiketler].join(' '));
     return metin.includes(temizSorgu);
@@ -93,9 +93,9 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
 
   return (
     <div class="bolum-yigin">
-      {/* Katalog / Hızlı Oyun Anahtarı */}
+      {/* Alt Sekmeler: Katalog | Şekil & Renk Kodu | Hızlı Levha Oyunu */}
       <div class="ust-mod-cubugu">
-        <div class="mod-anahtar" role="tablist" aria-label="Levha ekranı modu">
+        <div class="mod-anahtar" role="tablist" aria-label="Levha ekranı sekmeleri">
           <button
             type="button"
             role="tab"
@@ -103,7 +103,16 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
             class={`mod-secim ${gorunum === 'katalog' ? 'aktif' : ''}`}
             onClick={() => setGorunum('katalog')}
           >
-            Levha Kataloğu ({TRAFIK_LEVHALARI.length})
+            Katalog ({TRAFIK_LEVHALARI.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={gorunum === 'sekil'}
+            class={`mod-secim ${gorunum === 'sekil' ? 'aktif' : ''}`}
+            onClick={() => setGorunum('sekil')}
+          >
+            Şekil & Renk Kodu
           </button>
           <button
             type="button"
@@ -117,7 +126,65 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
         </div>
       </div>
 
-      {gorunum === 'oyun' ? (
+      {gorunum === 'sekil' && (
+        <section class="kutu">
+          <span class="etiket ana">10 Saniyede Şekil ve Renk Kodu</span>
+          <h2>Levhanın Şekli ve Rengi Anlamını Ele Verir</h2>
+          <p class="soluk">
+            Levhanın içindeki simgeyi ilk kez görsen bile dış şekline bakarak kuralın türünü
+            saniyesinde anlarsın:
+          </p>
+          <div class="sekil-rehberi">
+            <div class="sekil-kart">
+              <span class="mini-sekil ucgen" aria-hidden="true" />
+              <div>
+                <strong>Kırmızı Üçgen (T)</strong>
+                <small>İleride tehlike var — yavaşla ve dikkatli ol</small>
+              </div>
+            </div>
+            <div class="sekil-kart">
+              <span class="mini-sekil kirmizi-daire" aria-hidden="true" />
+              <div>
+                <strong>Kırmızı Daire (TT)</strong>
+                <small>Yasaklama veya hız/dönüş kısıtlaması</small>
+              </div>
+            </div>
+            <div class="sekil-kart">
+              <span class="mini-sekil mavi-daire" aria-hidden="true" />
+              <div>
+                <strong>Mavi Daire (TT)</strong>
+                <small>Mecburi yön — ok yönüne uymak zorunlu</small>
+              </div>
+            </div>
+            <div class="sekil-kart">
+              <span class="mini-sekil mavi-kare" aria-hidden="true" />
+              <div>
+                <strong>Mavi / Yeşil Kare (B)</strong>
+                <small>Bilgi, yaya geçidi, öncelik ve otoyol yönlendirme</small>
+              </div>
+            </div>
+          </div>
+          <div class="ikili-not">
+            <div class="not-kutu tehlike">
+              <strong>3 Özel Öncelik Şekli (Karıştırma!)</strong>
+              <p>
+                <strong>Sekizgen = Sadece DUR</strong> · <strong>Ters Üçgen = Sadece YOL VER</strong>{' '}
+                · <strong>Sarı Baklava = ANA YOL</strong>.
+              </p>
+            </div>
+            <div class="not-kutu ana">
+              <strong>Tek Çizgi vs Çarpı (Park Levhaları)</strong>
+              <p>
+                Mavi dairede <strong>tek kırmızı çizgi (P-1)</strong> sadece parkı yasaklar (5 dk
+                altı yolcu indirme serbest). <strong>Kırmızı çarpı (P-2)</strong> 1 saniye bile
+                duraklamayı yasaklar!
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {gorunum === 'oyun' && (
         <section class="kutu levha-oyun-kart">
           <div class="alt-kart-ust">
             <span class="etiket ana">Bu Levhanın Anlamı Nedir?</span>
@@ -174,45 +241,10 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
             </>
           )}
         </section>
-      ) : (
-        <>
-          {/* 10 Saniyede Şekil Rehberi */}
-          <section class="kutu">
-            <span class="etiket ana">10 Saniyede Şekil ve Renk Kodu</span>
-            <h2>Levhanın Şekli Anlamını Ele Verir</h2>
-            <div class="sekil-rehberi">
-              <div class="sekil-kart">
-                <span class="mini-sekil ucgen" aria-hidden="true" />
-                <div>
-                  <strong>Kırmızı Üçgen</strong>
-                  <small>İleride tehlike var, yavaşla</small>
-                </div>
-              </div>
-              <div class="sekil-kart">
-                <span class="mini-sekil kirmizi-daire" aria-hidden="true" />
-                <div>
-                  <strong>Kırmızı Daire</strong>
-                  <small>Yasaklama veya hız kısıtlaması</small>
-                </div>
-              </div>
-              <div class="sekil-kart">
-                <span class="mini-sekil mavi-daire" aria-hidden="true" />
-                <div>
-                  <strong>Mavi Daire</strong>
-                  <small>Mecburi yön (uymak zorunlu)</small>
-                </div>
-              </div>
-              <div class="sekil-kart">
-                <span class="mini-sekil mavi-kare" aria-hidden="true" />
-                <div>
-                  <strong>Mavi / Yeşil Kare</strong>
-                  <small>Bilgi, geçit ve otoyol yönlendirme</small>
-                </div>
-              </div>
-            </div>
-          </section>
+      )}
 
-          {/* Arama ve kategori filtresi */}
+      {gorunum === 'katalog' && (
+        <>
           <section class="kutu">
             <div class="arama-satir">
               <label class="gizli" for="levha-ara">
@@ -239,9 +271,12 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
                     key={k.id}
                     type="button"
                     role="tab"
-                    aria-selected={kategori === k.id}
-                    class={`cip ${kategori === k.id ? 'secili' : ''}`}
-                    onClick={() => setKategori(k.id)}
+                    aria-selected={kategori === k.id && !temizSorgu}
+                    class={`cip ${kategori === k.id && !temizSorgu ? 'secili' : ''}`}
+                    onClick={() => {
+                      setSorgu('');
+                      setKategori(k.id);
+                    }}
                   >
                     {k.kisa} ({adet})
                   </button>
@@ -250,7 +285,6 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
             </div>
           </section>
 
-          {/* Levha Kart Izgarası */}
           {filtrelenen.length === 0 ? (
             <div class="kutu">
               <p class="soluk">Aramana uygun levha bulunamadı. Farklı bir kelime deneyebilirsin.</p>
@@ -264,7 +298,7 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
                   class="levha-kart"
                   onClick={() => setSecili(levha)}
                 >
-                  <LevhaSvg levha={levha} boyut={66} />
+                  <LevhaSvg levha={levha} boyut={60} />
                   <span class="levha-kod">{levha.kod}</span>
                   <strong>{levha.ad}</strong>
                 </button>
@@ -274,7 +308,6 @@ export default function LevhalarEkrani({ acikLevhaId, onLevhaKapandi }: Props) {
         </>
       )}
 
-      {/* Detay Modalı */}
       {secili && (
         <div
           class="modal-perde"

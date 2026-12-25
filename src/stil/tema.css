@@ -1478,29 +1478,27 @@ h3 {
   position: sticky;
   bottom: 0;
   z-index: 30;
-  background: var(--cam);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: var(--yuz);
   border-top: 1px solid var(--cizgi);
   padding: 6px 10px max(8px, env(safe-area-inset-bottom));
 }
 
 .mobil-menu {
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 2px;
 }
 
 .mobil-oge {
   min-height: 50px;
-  border-radius: 14px;
+  border-radius: 12px;
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 3px;
-  font-size: 0.72rem;
+  gap: 2px;
+  font-size: 0.68rem;
   font-weight: 600;
   color: var(--soluk);
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -1593,9 +1591,12 @@ h3 {
     align-items: start;
   }
 
-  .levha-izgara,
   .senaryo-izgara {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .levha-izgara {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

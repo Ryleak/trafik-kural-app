@@ -20,7 +20,7 @@ export interface AramaSonucu {
   tur: 'Kavşak' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha' | 'Ceza & Hak';
   baslik: string;
   ozet: string;
-  sekme: 'ozet' | 'kavsak' | 'kurallar' | 'levhalar';
+  sekme: 'ozet' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar';
   hedefId?: string | undefined;
 }
 
@@ -148,8 +148,8 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
         tur: 'Ceza & Hak',
         baslik: r.baslik,
         ozet: r.ozet,
-        sekme: 'kurallar',
-        hedefId: 'cezalar:radar-haklari',
+        sekme: 'cezalar',
+        hedefId: 'radar-haklari',
       });
     }
   }
@@ -169,8 +169,8 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
       tur: 'Ceza & Hak',
       baslik: FAHRI_MUFETTIS_HAKLARI.baslik,
       ozet: FAHRI_MUFETTIS_HAKLARI.ozet,
-      sekme: 'kurallar',
-      hedefId: 'cezalar:ftm-haklari',
+      sekme: 'cezalar',
+      hedefId: 'ftm-haklari',
     });
   }
 
@@ -189,8 +189,8 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
       tur: 'Ceza & Hak',
       baslik: PARK_CEKICI_HAKLARI.baslik,
       ozet: PARK_CEKICI_HAKLARI.ozet,
-      sekme: 'kurallar',
-      hedefId: 'cezalar:cekici-haklari',
+      sekme: 'cezalar',
+      hedefId: 'cekici-haklari',
     });
   }
 
@@ -201,8 +201,8 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
         tur: 'Ceza & Hak',
         baslik: a.baslik,
         ozet: a.detay,
-        sekme: 'kurallar',
-        hedefId: 'cezalar:itiraz-rehberi',
+        sekme: 'cezalar',
+        hedefId: 'itiraz-rehberi',
       });
       break;
     }

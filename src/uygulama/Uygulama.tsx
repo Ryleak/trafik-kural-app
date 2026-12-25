@@ -14,7 +14,7 @@ import KurallarEkrani from './KurallarEkrani';
 import LevhalarEkrani from './LevhalarEkrani';
 import TestEkrani from './TestEkrani';
 
-type Sekme = 'ozet' | 'kavsak' | 'kurallar' | 'levhalar' | 'test';
+type Sekme = 'ozet' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar' | 'test';
 
 const SEKMELER: { id: Sekme; ad: string; ikon: string }[] = [
   { id: 'ozet', ad: 'Özet', ikon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z' },
@@ -27,6 +27,11 @@ const SEKMELER: { id: Sekme; ad: string; ikon: string }[] = [
     id: 'kurallar',
     ad: 'Kurallar',
     ikon: 'M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 4h.01M12 12h.01M12 17h.01',
+  },
+  {
+    id: 'cezalar',
+    ad: 'Cezalar',
+    ikon: 'M12 3 4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Zm0 6v4m0 3.5h.01',
   },
   {
     id: 'levhalar',
@@ -48,12 +53,14 @@ function ilkSekme(): Sekme {
 
 export default function Uygulama() {
   const [sekme, setSekme] = useState<Sekme>(ilkSekme);
-  const [kurallarAlt, setKurallarAlt] = useState<'temel' | 'cezalar'>('temel');
+  const [ozetAlt, setOzetAlt] = useState<'kritik' | 'hiyerarsi' | 'kisayol'>('kritik');
+  const [kavsakAlt, setKavsakAlt] = useState<'simulator' | 'suzgec' | 'ambulans'>('simulator');
+  const [kuralBolum, setKuralBolum] = useState<string | undefined>(undefined);
+  const [cezaBolum, setCezaBolum] = useState<string | undefined>(undefined);
   const [koyu, setKoyu] = useState(false);
   const [arama, setArama] = useState('');
   const [seciliSenaryo, setSeciliSenaryo] = useState<string | undefined>(undefined);
   const [acikLevhaId, setAcikLevhaId] = useState<string | undefined>(undefined);
-  const [bekleyenBolum, setBekleyenBolum] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     setKoyu(document.documentElement.dataset.tema === 'koyu');
@@ -62,44 +69,29 @@ export default function Uygulama() {
     return () => window.removeEventListener('hashchange', hashDinle);
   }, []);
 
-  useEffect(() => {
-    if (!bekleyenBolum) return;
-    const t = window.setTimeout(() => {
-      const el = document.getElementById(bekleyenBolum);
-      if (el) {
-        const y = el.getBoundingClientRect().top + window.scrollY - 84;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }
-      setBekleyenBolum(undefined);
-    }, 90);
-    return () => window.clearTimeout(t);
-  }, [sekme, kurallarAlt, bekleyenBolum]);
-
   const sekmeDegistir = (yeni: Sekme, hedefId?: string) => {
     setSekme(yeni);
     setArama('');
     if (typeof window !== 'undefined') {
       history.replaceState(null, '', `#${yeni}`);
     }
-    if (yeni === 'kavsak' && hedefId) {
-      setSeciliSenaryo(hedefId);
-      requestAnimationFrame(() => window.scrollTo(0, 0));
+    if (yeni === 'kavsak') {
+      if (hedefId === 'ambulans') {
+        setKavsakAlt('ambulans');
+      } else if (hedefId === 'suzgec') {
+        setKavsakAlt('suzgec');
+      } else {
+        setKavsakAlt('simulator');
+        if (hedefId) setSeciliSenaryo(hedefId);
+      }
     } else if (yeni === 'levhalar' && hedefId) {
       setAcikLevhaId(hedefId);
-      requestAnimationFrame(() => window.scrollTo(0, 0));
     } else if (yeni === 'kurallar' && hedefId) {
-      if (hedefId.startsWith('cezalar:')) {
-        setKurallarAlt('cezalar');
-        const altBolum = hedefId.slice('cezalar:'.length);
-        if (altBolum) setBekleyenBolum(altBolum);
-        else requestAnimationFrame(() => window.scrollTo(0, 0));
-      } else {
-        setKurallarAlt('temel');
-        setBekleyenBolum(hedefId);
-      }
-    } else {
-      requestAnimationFrame(() => window.scrollTo(0, 0));
+      setKuralBolum(hedefId);
+    } else if (yeni === 'cezalar' && hedefId) {
+      setCezaBolum(hedefId);
     }
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   };
 
   const temaDegistir = () => {
@@ -119,7 +111,6 @@ export default function Uygulama() {
 
   return (
     <div class="kabuk">
-      {/* Üst Başlık & Masaüstü Gezinti */}
       <header class="ust-cubuk">
         <div class="ust-ic">
           <button
@@ -170,18 +161,15 @@ export default function Uygulama() {
         </div>
       </header>
 
-      {/* Ana İçerik */}
       <main class="ana-alan">
         {sekme === 'ozet' && (
           <div class="bolum-yigin">
-            {/* Hero & Hızlı Arama */}
             <section class="hero">
               <span class="etiket ana">2918 Sayılı Karayolları Trafik Kanunu</span>
               <h1>Trafikte Kafa Karıştıran Her Kural, Tek Bakışta Net.</h1>
               <p class="soluk">
                 Kavşakta kim önce geçer, ambulansa fermuar nasıl açılır, yaya hakları çizgi yoksa
-                geçerli mi, yanıp sönen sarı ışık ne demek? Animasyonlu kavşaklar ve gerçek KGM
-                levhalarıyla sade, anlaşılır rehber.
+                geçerli mi, yanıp sönen sarı ışık ve radar/ceza hakların neler?
               </p>
 
               <div class="hero-arama">
@@ -192,7 +180,7 @@ export default function Uygulama() {
                   id="genel-ara"
                   type="search"
                   class="girdi"
-                  placeholder="Kural, radar, levha ara… (ambulans, göbek, FTM)"
+                  placeholder="Ara… (ambulans, radar, göbek, FTM)"
                   value={arama}
                   onInput={(e) => setArama((e.target as HTMLInputElement).value)}
                 />
@@ -233,231 +221,280 @@ export default function Uygulama() {
                 <button
                   type="button"
                   class="dugme ikincil"
-                  onClick={() => sekmeDegistir('kurallar', 'cezalar:')}
+                  onClick={() => sekmeDegistir('cezalar')}
                 >
                   Radar, FTM & Ceza Hakları
                 </button>
                 <button type="button" class="dugme kucuk" onClick={() => sekmeDegistir('test')}>
-                  18 Soruda Kendini Sına
+                  18 Soruluk Test
                 </button>
               </div>
             </section>
 
-            {/* En Çok Karıştırılan 8 Kritik Kural */}
-            <section class="bolum">
-              <div class="bolum-baslik-satir">
-                <div>
-                  <h2>En Çok Karıştırılan 8 Kritik Kural ve Sürücü Hakkı</h2>
-                  <p class="soluk">
-                    Sürücülerin günlük hayatta en sık tereddüt ettiği konular — doğrudan net cevaplar.
-                  </p>
+            {/* Ana Sayfa Alt Sekmeleri — Sayfa aşağı uzamaz! */}
+            <div class="ust-mod-cubugu">
+              <div class="mod-anahtar" role="tablist" aria-label="Ana sayfa sekmeleri">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ozetAlt === 'kritik'}
+                  class={`mod-secim ${ozetAlt === 'kritik' ? 'aktif' : ''}`}
+                  onClick={() => setOzetAlt('kritik')}
+                >
+                  En Çok Karıştırılanlar (8)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ozetAlt === 'hiyerarsi'}
+                  class={`mod-secim ${ozetAlt === 'hiyerarsi' ? 'aktif' : ''}`}
+                  onClick={() => setOzetAlt('hiyerarsi')}
+                >
+                  Öncelik Sırası (1–5)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ozetAlt === 'kisayol'}
+                  class={`mod-secim ${ozetAlt === 'kisayol' ? 'aktif' : ''}`}
+                  onClick={() => setOzetAlt('kisayol')}
+                >
+                  Araçlar & Kısayollar
+                </button>
+              </div>
+            </div>
+
+            {ozetAlt === 'kritik' && (
+              <section class="bolum">
+                <div class="kart-izgara ikili-izgara">
+                  {KRITIK_KURALLAR.map((k) => (
+                    <button
+                      key={k.id}
+                      type="button"
+                      class="kritik-kart"
+                      onClick={() => sekmeDegistir(k.hedefSekme, k.hedefBolum)}
+                    >
+                      <div class="alt-kart-ust">
+                        <span class={`etiket kucuk ${k.vurgu}`}>{k.ktk}</span>
+                        <span class="ok-metin">İncele →</span>
+                      </div>
+                      <h3>{k.baslik}</h3>
+                      <p class="soluk kucuk-metin">{k.soru}</p>
+                      <p class="kritik-cevap">{k.netCevap}</p>
+                    </button>
+                  ))}
                 </div>
-              </div>
+              </section>
+            )}
 
-              <div class="kart-izgara ikili-izgara">
-                {KRITIK_KURALLAR.map((k) => (
-                  <button
-                    key={k.id}
-                    type="button"
-                    class="kritik-kart"
-                    onClick={() => sekmeDegistir(k.hedefSekme, k.hedefBolum)}
-                  >
-                    <div class="alt-kart-ust">
-                      <span class={`etiket kucuk ${k.vurgu}`}>{k.ktk}</span>
-                      <span class="ok-metin">İncele →</span>
-                    </div>
-                    <h3>{k.baslik}</h3>
-                    <p class="soluk kucuk-metin">{k.soru}</p>
-                    <p class="kritik-cevap">{k.netCevap}</p>
-                  </button>
-                ))}
-              </div>
-            </section>
+            {ozetAlt === 'hiyerarsi' && (
+              <section class="kutu">
+                <span class="etiket tehlike">Trafikte Çatışma Çözücü</span>
+                <h2>Trafikte Altın Öncelik Hiyerarşisi (1’den 5’e)</h2>
+                <p class="soluk">
+                  İki kural birbiriyle çelişirse (örneğin yeşil ışık yanıyor ama trafik polisi dur
+                  diyor), üst basamaktaki her zaman alttakini geçersiz kılar:
+                </p>
 
-            {/* Altın Öncelik Piramidi */}
-            <section class="kutu">
-              <span class="etiket tehlike">Trafikte Çatışma Çözücü</span>
-              <h2>Trafikte Altın Öncelik Hiyerarşisi (1’den 5’e)</h2>
-              <p class="soluk">
-                İki kural birbiriyle çelişirse (örneğin yeşil ışık yanıyor ama trafik polisi dur
-                diyor), üst basamaktaki her zaman alttakini geçersiz kılar:
-              </p>
+                <ol class="hiyerarsi-liste">
+                  {ONCELIK_HIYERARSISI.map((b) => (
+                    <li key={b.sira} class="hiyerarsi-satir">
+                      <span class={`hiyerarsi-no ${b.renkSinifi}`}>{b.sira}</span>
+                      <div>
+                        <strong>{b.baslik}</strong>
+                        <p>{b.ozet}</p>
+                        <small class="soluk">{b.ornek}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
 
-              <ol class="hiyerarsi-liste">
-                {ONCELIK_HIYERARSISI.map((b) => (
-                  <li key={b.sira} class="hiyerarsi-satir">
-                    <span class={`hiyerarsi-no ${b.renkSinifi}`}>{b.sira}</span>
-                    <div>
-                      <strong>{b.baslik}</strong>
-                      <p>{b.ozet}</p>
-                      <small class="soluk">{b.ornek}</small>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {/* Hızlı Geçiş Kartları */}
-            <section class="ikili-izgara">
-              <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('kurallar', 'cezalar:')}>
-                <span class="etiket tehlike">2026 Güncel · İtiraz Rehberi</span>
-                <strong>Radar, Fahri Müfettiş & Park Cezası Hakların</strong>
-                <small class="soluk">Yeni 9 kademeli hız cezası, kalibrasyon/levha şartı, çekici kuralları ve UYAP dilekçesi.</small>
-              </button>
-              <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('kurallar', 'isik-bolumu')}>
-                <span class="etiket uyari">Canlı Lamba</span>
-                <strong>Sarı & Kırmızı Işık Simülatörü</strong>
-                <small class="soluk">Fasılalı yanıp sönen ışıkların anlamını canlı gör.</small>
-              </button>
-              <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('levhalar')}>
-                <span class="etiket ana">43 Levha + Oyun</span>
-                <strong>Trafik İşaret Levhaları</strong>
-                <small class="soluk">KGM standartlarına uygun şekil, renk, kod rehberi ve hızlı levha oyunu.</small>
-              </button>
-              <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('test')}>
-                <span class="etiket basari">18 Soru + Yanlışlarım</span>
-                <strong>Senaryo Testi</strong>
-                <small class="soluk">Gerçek trafik tuzakları ve sürücü haklarıyla bilgini ölç.</small>
-              </button>
-            </section>
+            {ozetAlt === 'kisayol' && (
+              <section class="ikili-izgara">
+                <button
+                  type="button"
+                  class="gecis-kart"
+                  onClick={() => sekmeDegistir('cezalar')}
+                >
+                  <span class="etiket tehlike">2026 Güncel · İtiraz Rehberi</span>
+                  <strong>Radar, Fahri Müfettiş & Park Cezası Hakların</strong>
+                  <small class="soluk">
+                    Yeni 9 kademeli hız cezası, kalibrasyon/levha şartı, çekici kuralları ve UYAP
+                    dilekçesi.
+                  </small>
+                </button>
+                <button
+                  type="button"
+                  class="gecis-kart"
+                  onClick={() => sekmeDegistir('kurallar', 'isik-bolumu')}
+                >
+                  <span class="etiket uyari">Canlı Lamba</span>
+                  <strong>Sarı & Kırmızı Işık Simülatörü</strong>
+                  <small class="soluk">Fasılalı yanıp sönen ışıkların anlamını canlı gör.</small>
+                </button>
+                <button
+                  type="button"
+                  class="gecis-kart"
+                  onClick={() => sekmeDegistir('levhalar')}
+                >
+                  <span class="etiket ana">43 Levha + Oyun</span>
+                  <strong>Trafik İşaret Levhaları</strong>
+                  <small class="soluk">
+                    KGM standartlarına uygun şekil, renk, kod rehberi ve hızlı levha oyunu.
+                  </small>
+                </button>
+                <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('test')}>
+                  <span class="etiket basari">18 Soru + Yanlışlarım</span>
+                  <strong>Senaryo Testi</strong>
+                  <small class="soluk">Gerçek trafik tuzakları ve sürücü haklarıyla bilgini ölç.</small>
+                </button>
+              </section>
+            )}
           </div>
         )}
 
         {sekme === 'kavsak' && (
           <div class="bolum-yigin">
             <div class="sayfa-giris">
-              <span class="etiket ana">KTK Madde 57 & 71 · Canlı Simülatör</span>
+              <span class="etiket ana">KTK Madde 57 & 71 · Kavşak & Acil Durum</span>
               <h1>Kavşakta Kim Önce Geçer?</h1>
-              <p class="soluk">
-                12 gerçek senaryodan istediğini seç, animasyonu oynat veya adım adım ilerle. Her
-                aracın neden önce geçtiğini kanun maddesiyle gör.
-              </p>
             </div>
 
-            <KavsakSim seciliId={seciliSenaryo} onSecimDegisti={setSeciliSenaryo} />
-
-            {/* 6 Adımlık Karar Süzgeci */}
-            <section class="kutu">
-              <span class="etiket ana">Pratik Zihin Haritası</span>
-              <h2>Kontrolsüz Kavşakta 6 Adımlık Karar Süzgeci</h2>
-              <p class="soluk">
-                Işık ve polis olmayan bir kavşağa geldiğinde sırayla şu 6 soruyu sor:
-              </p>
-              <ol class="hiyerarsi-liste">
-                {KONTROLSUZ_SUZGEC.map((s) => (
-                  <li key={s.adim} class="hiyerarsi-satir">
-                    <span class="hiyerarsi-no ana">{s.adim}</span>
-                    <div>
-                      <strong>{s.baslik}</strong>
-                      <p class="soluk">{s.aciklama}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {/* Ambulans ve Geçiş Üstünlüğü Tam Rehberi */}
-            <section class="kutu" id="ambulans-rehber">
-              <span class="etiket tehlike">KTK Madde 71 · Hayati Kurallar</span>
-              <h2>Ambulans Gelince Ne Yapılır? (Geçiş Üstünlüğü Sırası ve Kırmızı Işık)</h2>
-              <p>
-                Geçiş üstünlüğü yalnızca <strong>görev halindeyken</strong> ve{' '}
-                <strong>duyulur + görünür uyarı (siren ve tepe lambası) açıkken</strong> geçerlidir.
-                Sireni kapalı bir ambulans veya polis aracı trafikte normal araç statüsündedir.
-              </p>
-
-              <h3>1. Geçiş Üstünlüğüne Sahip Araçların Kendi Aralarındaki Sırası</h3>
-              <ol class="hiyerarsi-liste">
-                {GECIS_USTUNLUGU_SIRASI.map((g) => (
-                  <li key={g.sira} class="hiyerarsi-satir">
-                    <span class={`hiyerarsi-no ${g.sira <= 2 ? 'tehlike' : g.sira === 3 ? 'ana' : 'soluk'}`}>
-                      {g.sira}
-                    </span>
-                    <div>
-                      <strong>{g.arac}</strong>
-                      <p class="soluk kucuk-metin">{g.detay}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-
-              <h3>2. Kırmızı Işıkta Beklerken Ambulans Gelirse Ne Yapmalısın?</h3>
-              <div class="ikili-not">
-                <div class="not-kutu basari">
-                  <strong>Doğru Hareket</strong>
-                  <p>
-                    Kavşağın ortasına fırlamadan, sağa veya sola hafifçe kırarak dur çizgisini en
-                    fazla 1–2 metre kontrollü şekilde aşıp ambulansa yer aç. Ambulans geçtikten
-                    sonra yerinde kalıp yeşil ışığı bekle.
-                  </p>
-                </div>
-                <div class="not-kutu uyari">
-                  <strong>EDS Ceza Yazarsa Ne Olur?</strong>
-                  <p>
-                    Kamera otomatik kırmızı ışık cezası keserse, tebliğ tarihinden itibaren{' '}
-                    <strong>15 gün içinde</strong> e-Devlet / UYAP Vatandaş Portalı üzerinden Sulh
-                    Ceza Hakimliği’ne “Zorunluluk Hali” dilekçesi ver. Kamera kaydı incelenip ceza
-                    iptal edilir.
-                  </p>
-                </div>
+            {/* Kavşak Alt Sekmeleri — Aşağı uzamadan temiz geçiş */}
+            <div class="ust-mod-cubugu">
+              <div class="mod-anahtar" role="tablist" aria-label="Kavşak sekmeleri">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={kavsakAlt === 'simulator'}
+                  class={`mod-secim ${kavsakAlt === 'simulator' ? 'aktif' : ''}`}
+                  onClick={() => setKavsakAlt('simulator')}
+                >
+                  Canlı Simülatör (12)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={kavsakAlt === 'suzgec'}
+                  class={`mod-secim ${kavsakAlt === 'suzgec' ? 'aktif' : ''}`}
+                  onClick={() => setKavsakAlt('suzgec')}
+                >
+                  6 Adımlık Karar Süzgeci
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={kavsakAlt === 'ambulans'}
+                  class={`mod-secim ${kavsakAlt === 'ambulans' ? 'aktif' : ''}`}
+                  onClick={() => setKavsakAlt('ambulans')}
+                >
+                  Ambulans & Kırmızı Işık
+                </button>
               </div>
-            </section>
+            </div>
+
+            {kavsakAlt === 'simulator' && (
+              <KavsakSim seciliId={seciliSenaryo} onSecimDegisti={setSeciliSenaryo} />
+            )}
+
+            {kavsakAlt === 'suzgec' && (
+              <section class="kutu">
+                <span class="etiket ana">Pratik Zihin Haritası</span>
+                <h2>Kontrolsüz Kavşakta 6 Adımlık Karar Süzgeci</h2>
+                <p class="soluk">
+                  Işık ve polis olmayan bir kavşağa geldiğinde sırayla şu 6 soruyu sor:
+                </p>
+                <ol class="hiyerarsi-liste">
+                  {KONTROLSUZ_SUZGEC.map((s) => (
+                    <li key={s.adim} class="hiyerarsi-satir">
+                      <span class="hiyerarsi-no ana">{s.adim}</span>
+                      <div>
+                        <strong>{s.baslik}</strong>
+                        <p class="soluk">{s.aciklama}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {kavsakAlt === 'ambulans' && (
+              <section class="kutu" id="ambulans-rehber">
+                <span class="etiket tehlike">KTK Madde 71 · Hayati Kurallar</span>
+                <h2>Ambulans Gelince Ne Yapılır? (Geçiş Üstünlüğü Sırası ve Kırmızı Işık)</h2>
+                <p>
+                  Geçiş üstünlüğü yalnızca <strong>görev halindeyken</strong> ve{' '}
+                  <strong>duyulur + görünür uyarı (siren ve tepe lambası) açıkken</strong>{' '}
+                  geçerlidir. Sireni kapalı bir ambulans veya polis aracı trafikte normal araç
+                  statüsündedir.
+                </p>
+
+                <h3>1. Geçiş Üstünlüğüne Sahip Araçların Kendi Aralarındaki Sırası</h3>
+                <ol class="hiyerarsi-liste">
+                  {GECIS_USTUNLUGU_SIRASI.map((g) => (
+                    <li key={g.sira} class="hiyerarsi-satir">
+                      <span
+                        class={`hiyerarsi-no ${
+                          g.sira <= 2 ? 'tehlike' : g.sira === 3 ? 'ana' : 'soluk'
+                        }`}
+                      >
+                        {g.sira}
+                      </span>
+                      <div>
+                        <strong>{g.arac}</strong>
+                        <p class="soluk kucuk-metin">{g.detay}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                <h3>2. Kırmızı Işıkta Beklerken Ambulans Gelirse Ne Yapmalısın?</h3>
+                <div class="ikili-not">
+                  <div class="not-kutu basari">
+                    <strong>Doğru Hareket</strong>
+                    <p>
+                      Kavşağın ortasına fırlamadan, sağa veya sola hafifçe kırarak dur çizgisini en
+                      fazla 1–2 metre kontrollü şekilde aşıp ambulansa yer aç. Ambulans geçtikten
+                      sonra yerinde kalıp yeşil ışığı bekle.
+                    </p>
+                  </div>
+                  <div class="not-kutu uyari">
+                    <strong>EDS Ceza Yazarsa Ne Olur?</strong>
+                    <p>
+                      Kamera otomatik kırmızı ışık cezası keserse, tebliğ tarihinden itibaren{' '}
+                      <strong>15 gün içinde</strong> e-Devlet / UYAP Vatandaş Portalı üzerinden
+                      Sulh Ceza Hakimliği’ne “Zorunluluk Hali” dilekçesi ver. Kamera kaydı
+                      incelenip ceza iptal edilir.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            )}
           </div>
         )}
 
         {sekme === 'kurallar' && (
           <div class="bolum-yigin">
             <div class="sayfa-giris">
-              <span class="etiket uyari">
-                {kurallarAlt === 'temel'
-                  ? 'Işıklar · Yaya · Polis · Çizgiler · Park · Hız'
-                  : '2026 KTK m. 51 · Radar · Fahri Müfettiş · Çekici · UYAP'}
-              </span>
-              <h1>
-                {kurallarAlt === 'temel'
-                  ? 'Temel Trafik Kuralları'
-                  : 'Trafik Cezaları ve Sürücü Hakları'}
-              </h1>
-              <p class="soluk">
-                {kurallarAlt === 'temel'
-                  ? 'Yanıp sönen ışıklardan çizgisiz sokaktaki yaya hakkına, polis işaretlerinden 5m / 15m park kurallarına kadar tüm detaylar.'
-                  : 'Radar iptal şartları, fahri trafik müfettişi sınırları, çekici kuralları ve adım adım UYAP / Sulh Ceza itiraz rehberi.'}
-              </p>
+              <span class="etiket uyari">Işıklar · Yaya · Polis · Çizgiler · Park · Hız</span>
+              <h1>Temel Trafik Kuralları</h1>
             </div>
+            <KurallarEkrani
+              aktifBolum={kuralBolum}
+              onCezalaraGit={() => sekmeDegistir('cezalar', 'hiz-ceza-hesap')}
+            />
+          </div>
+        )}
 
-            <div class="ust-mod-cubugu">
-              <div class="mod-anahtar" role="tablist" aria-label="Kurallar ve cezalar geçişi">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={kurallarAlt === 'temel'}
-                  class={`mod-secim ${kurallarAlt === 'temel' ? 'aktif' : ''}`}
-                  onClick={() => setKurallarAlt('temel')}
-                >
-                  Temel Kurallar
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={kurallarAlt === 'cezalar'}
-                  class={`mod-secim ${kurallarAlt === 'cezalar' ? 'aktif' : ''}`}
-                  onClick={() => setKurallarAlt('cezalar')}
-                >
-                  Cezalar & Haklar (Radar · FTM · Park)
-                </button>
-              </div>
+        {sekme === 'cezalar' && (
+          <div class="bolum-yigin">
+            <div class="sayfa-giris">
+              <span class="etiket tehlike">2026 KTK m. 51 · Radar · FTM · Park & Çekici · UYAP</span>
+              <h1>Trafik Cezaları ve Sürücü Hakları</h1>
             </div>
-
-            {kurallarAlt === 'temel' ? (
-              <KurallarEkrani
-                onCezalaraGit={() => {
-                  setKurallarAlt('cezalar');
-                  requestAnimationFrame(() => window.scrollTo(0, 0));
-                }}
-              />
-            ) : (
-              <CezalarEkrani />
-            )}
+            <CezalarEkrani aktifBolum={cezaBolum} />
           </div>
         )}
 
@@ -466,10 +503,6 @@ export default function Uygulama() {
             <div class="sayfa-giris">
               <span class="etiket ana">KGM Standart İşaretler</span>
               <h1>Trafik İşaret Levhaları</h1>
-              <p class="soluk">
-                Her levhaya dokunarak sürücünün ne yapması gerektiğini ve en sık yapılan hatayı
-                anında gör.
-              </p>
             </div>
             <LevhalarEkrani
               acikLevhaId={acikLevhaId}
@@ -481,12 +514,8 @@ export default function Uygulama() {
         {sekme === 'test' && (
           <div class="bolum-yigin">
             <div class="sayfa-giris">
-              <span class="etiket basari">Etkileşimli Bilgi Testi</span>
+              <span class="etiket basari">Etkileşimli Bilgi Testi · 18 Soru</span>
               <h1>Trafik Kurallarına Ne Kadar Hakimsin?</h1>
-              <p class="soluk">
-                Günlük hayatta en çok karıştırılan 18 gerçek senaryo ve sürücü hakkı sorusu. Her
-                cevaptan sonra ilgili kanun maddesiyle net açıklama gelir.
-              </p>
             </div>
             <TestEkrani />
           </div>
@@ -500,7 +529,6 @@ export default function Uygulama() {
         </p>
       </footer>
 
-      {/* Mobil Alt Gezinti Çubuğu (Akışta yer kaplar, içeriği kapatmaz) */}
       <nav class="mobil-alt" aria-label="Alt menü">
         <div class="mobil-menu">
           {SEKMELER.map((s) => (
