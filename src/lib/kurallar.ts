@@ -291,6 +291,14 @@ export const YAYA_KURALLARI: YayaKurali[] = [
     ktk: 'KTK Madde 54 & 74',
   },
   {
+    baslik: 'Yeşil Işıkta Dönüş Yaparken Yayaya da Yeşil Yanıyorsa!',
+    durum: 'Trafik lambası sana yeşil yanıyor; sağa veya sola dönüyorsun ve döndüğün yoldaki yayaya da yeşil yanıyor.',
+    kural:
+      'Şehir içindeki ışıklı kavşaklarda çok sık görülür: Senin ışığın yeşil olsa bile dönüş yaptığın yönde karşıya geçmekte olan yayaya MUTLAKA DURUP YOL VERMEK zorundasın.',
+    yanlisBilinen: '“Bana yeşil yandı, yaya neden geçiyor?” diye kornaya basmak — dönüş yönünde yayaya da aynı anda yeşil yanar ve öncelik yayanındır!',
+    ktk: 'KTK Madde 53 & 74',
+  },
+  {
     baslik: 'Yayanın Kendi Sorumlulukları (100 Metre Kuralı)',
     durum: 'Yaya geçidi, alt/üst geçit veya kavşak 100 metre mesafede mevcut.',
     kural:
@@ -555,6 +563,31 @@ export const INCE_DETAY_KURALLARI: InceDetayKurali[] = [
       'Karşıdan araç gelirken, öndeki aracı takip ederken ve aydınlatması yeterli yollarda uzun farları kısaya indir.',
       'Sol şerit yalnızca sollama (geçme) içindir! Sollama bitince sağa geçmemek (sol şeridi sürekli işgal etmek) yasaktır (para cezası + 20 ceza puanı).',
       'Emniyet şeridi sadece arıza ve acil araçlar içindir; yoğun trafikte emniyet şeridine girmek ambulansın yolunu tıkar ve ağır cezalıdır.',
+    ],
+  },
+  {
+    id: 'kis-lastigi-zorunlu',
+    baslik: 'Kış Lastiği Zorunluluğu (Güncel Tarih: 15 Kasım – 15 Nisan)',
+    ktk: 'Ulaştırma Bakanlığı Tebliği',
+    vurgu: 'uyari',
+    ozet: 'Eski 1 Aralık – 1 Nisan dönemi Resmi Gazete kararıyla 5 aya çıkarıldı.',
+    maddeler: [
+      'Güncel zorunlu dönem her yıl 15 Kasım – 15 Nisan tarihleri arasıdır (valilikler hava durumuna göre 1’er ay uzatabilir).',
+      'Şehirlerarası karayollarında yolcu ve eşya taşıyan tüm ticari araçlarda (otobüs, kamyon, minibüs, kamyonet, çekici, taksi) zorunludur.',
+      'Hususi otomobillerde ülke geneli zorunluluk yoktur ancak +7 °C altında kış lastiği fren mesafesini ciddi biçimde kısaltır.',
+      'Araçta bulundurulması zorunlu temel ekipmanlar: 2 adet üçgen reflektör, ilk yardım çantası, yangın söndürücü ve stepne/tamir kiti.',
+    ],
+  },
+  {
+    id: 'sivil-acil-hasta',
+    baslik: 'Sivil Araçla Acil Hasta / Yaralı Taşırsan Ne Olur?',
+    ktk: 'KTK Madde 71',
+    vurgu: 'basari',
+    ozet: 'KTK Madde 71 yalnızca resmi ambulansları değil, “yaralı veya acil hasta taşıyan araçları” da 1. sırada sayar.',
+    maddeler: [
+      'Gerçek bir acil durumda hastaneye hasta taşırken can ve mal güvenliğini tehlikeye atmadan, dörtlü ve korna/selektörle görünür uyarı vererek ilerlenir.',
+      'Ancak bu hak asla körlemesine kırmızı ışıkta fırlamak veya başka bir kazaya yol açmak anlamına gelmez.',
+      'Bu süreçte EDS/radar cezası yazılırsa, hastaneden alınan tarih-saatli acil servis giriş raporuyla 15 gün içinde Sulh Ceza Hakimliği’ne başvurularak ceza iptal ettirilebilir.',
     ],
   },
 ];

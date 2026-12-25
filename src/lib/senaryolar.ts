@@ -9,7 +9,7 @@ export type AracTuru =
   | 'polis'
   | 'yaya';
 
-export type KavsakTipi = 'dortyol' | 'donel' | 'fermuar-2' | 'fermuar-3' | 'tramvay';
+export type KavsakTipi = 'dortyol' | 'donel' | 'fermuar-2' | 'fermuar-3' | 'tramvay' | 'mulk';
 
 export interface SenaryoArac {
   id: string;
@@ -577,6 +577,93 @@ export const KAVSAK_SENARYOLARI: KavsakSenaryosu[] = [
         sira: 2,
         yonAciklama: 'Sağa dönüyor (önce durur)',
         neden: 'Yaya geçidi çizgisi olmasa bile dönerken yayanın geçmesini bekler, sonra dönüşünü tamamlar.',
+      },
+    ],
+  },
+  {
+    id: 'saga-sola-donus',
+    kategori: 'kavsak',
+    baslik: 'Karşılıklı İki Araç: Biri Sağa, Biri Sola Dönüyor',
+    kisaBaslik: 'Sağa vs Sola Dönüş',
+    etiket: 'Sık Karıştırılan',
+    tip: 'dortyol',
+    ktkMadde: 'KTK Madde 53 & 57',
+    soru: 'Karşılıklı iki araç aynı anda aynı yola girmek istiyor: A sağa dönüyor, B sola dönüyor. Kim önce geçer?',
+    kisaCevap: '1) A (Sağa dönen) → 2) B (Sola dönen)',
+    aciklama:
+      'Sağa dönen araç dar kavisle kendi şeridinden doğrudan yola katılır; sola dönen araç ise karşı şeridi keserek geniş kavis çizer. Bu yüzden kanuna göre sola dönen araç, karşıdan gelip düz gidenlere VE sağa dönenlere ilk geçiş hakkını vermek zorundadır.',
+    sikHata:
+      'Sola dönerken karşıdan sağa dönen aracı beklemeyip aynı şeride girmeye çalışmak.',
+    altinKural: 'Sağa dönen her zaman sola dönenden önce geçer.',
+    araclar: [
+      {
+        id: 'a',
+        etiket: 'A',
+        ad: 'A Otomobili (Sağa Dönen)',
+        tur: 'otomobil',
+        renk: '#16a34a',
+        baslangic: { x: 132, y: 64, aci: 90 },
+        ara: { x: 124, y: 124, aci: 135 },
+        bitis: { x: 52, y: 132, aci: 180 },
+        sira: 1,
+        yonAciklama: 'Dar kavisle sağa dönüyor',
+        neden: 'Karşı şeridi kesmeden dar kavisle döndüğü için ilk geçiş hakkı A aracınındır.',
+      },
+      {
+        id: 'b',
+        etiket: 'B',
+        ad: 'B Otomobili (Sola Dönen)',
+        tur: 'otomobil',
+        renk: '#ea580c',
+        baslangic: { x: 188, y: 256, aci: -90 },
+        ara: { x: 176, y: 152, aci: -135 },
+        bitis: { x: 52, y: 132, aci: 180 },
+        sira: 2,
+        yonAciklama: 'Geniş kavisle sola dönüyor',
+        neden: 'Karşıdan gelen ve sağa dönen A’nın geçmesini bekler, ardından sola dönüşünü tamamlar.',
+      },
+    ],
+  },
+  {
+    id: 'mulk-cikisi',
+    kategori: 'kavsak',
+    baslik: 'Otopark / Akaryakıt İstasyonu Çıkışı (Sağdan Çıksa Bile!)',
+    kisaBaslik: 'Otopark & Benzinlik Çıkışı',
+    etiket: 'Geçiş Yolu İstisnası',
+    tip: 'mulk',
+    ktkMadde: 'KTK Madde 57/b-7',
+    soru: 'B aracı sağındaki akaryakıt istasyonundan (veya otoparktan) ana yola çıkıyor. Sağdan çıktığı için öncelik onun mu?',
+    kisaCevap: '1) A (Karayolundaki araç) → 2) B (Otopark/benzinlikten çıkan araç — sağdan çıksa bile bekler!)',
+    aciklama:
+      'Akaryakıt istasyonu, otopark, site veya fabrika girişleri “geçiş yolu” sayılır. KTK 57/b-7’ye göre bir mülkten veya geçiş yolundan karayoluna çıkan sürücü — SAĞDAN ÇIKSA BİLE — karayolundaki tüm araçlara ve kaldırımdaki yayalara yol vermek zorundadır. Aynı kural bölünmemiş yoldan bölünmüş yola çıkanlar için de geçerlidir (KTK 57/b-4).',
+    sikHata:
+      'Benzinlikten veya site kapısından çıkarken “ben sağdayım” diyerek yoldaki aracın önüne atlamak. Kaza halinde mülkten çıkan araç asli kusurlu sayılır.',
+    altinKural: 'Otopark, site ve benzinlikten çıkan herkes karayoluna yol verir.',
+    araclar: [
+      {
+        id: 'a',
+        etiket: 'A',
+        ad: 'A Otomobili (Karayolunda)',
+        tur: 'otomobil',
+        renk: '#16a34a',
+        baslangic: { x: 188, y: 262, aci: -90 },
+        bitis: { x: 188, y: 48, aci: -90 },
+        sira: 1,
+        yonAciklama: 'Karayolunda seyrediyor',
+        neden: 'Karayolu trafiği, mülkten/geçiş yolundan çıkan araçlara göre mutlak önceliklidir.',
+      },
+      {
+        id: 'b',
+        etiket: 'B',
+        ad: 'B Otomobili (Benzinlik / Otopark)',
+        tur: 'otomobil',
+        renk: '#dc2626',
+        baslangic: { x: 264, y: 164, aci: 180 },
+        ara: { x: 204, y: 160, aci: -135 },
+        bitis: { x: 188, y: 74, aci: -90 },
+        sira: 2,
+        yonAciklama: 'Geçiş yolundan çıkıyor',
+        neden: 'Sağ taraftan çıksa bile karayolundaki A geçmeden yola katılamaz.',
       },
     ],
   },

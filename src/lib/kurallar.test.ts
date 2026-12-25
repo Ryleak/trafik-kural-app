@@ -45,7 +45,7 @@ describe('Veri bütünlüğü', () => {
   it('tüm kavşak senaryolarında benzersiz id ve geçerli geçiş sırası bulunur', () => {
     const idler = new Set(KAVSAK_SENARYOLARI.map((s) => s.id));
     expect(idler.size).toBe(KAVSAK_SENARYOLARI.length);
-    expect(KAVSAK_SENARYOLARI.length).toBeGreaterThanOrEqual(10);
+    expect(KAVSAK_SENARYOLARI.length).toBe(12);
     for (const s of KAVSAK_SENARYOLARI) {
       expect(s.araclar.length).toBeGreaterThanOrEqual(2);
       expect(s.araclar.some((a) => a.sira === 1)).toBe(true);

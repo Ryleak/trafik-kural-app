@@ -303,8 +303,8 @@ export default function Uygulama() {
               <span class="etiket ana">KTK Madde 57 & 71 · Canlı Simülatör</span>
               <h1>Kavşakta Kim Önce Geçer?</h1>
               <p class="soluk">
-                10 gerçek senaryoyu seç, animasyonu oynat veya adım adım ilerle. Her aracın neden
-                önce geçtiğini kanun maddesiyle gör.
+                12 gerçek senaryodan istediğini seç, animasyonu oynat veya adım adım ilerle. Her
+                aracın neden önce geçtiğini kanun maddesiyle gör.
               </p>
             </div>
 

@@ -89,10 +89,19 @@ function MiniLevha({ levha }: { levha: KavsakLevha }) {
   return null;
 }
 
-function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
+function AracSekli({
+  arac,
+  aktif,
+  hatali,
+}: {
+  arac: SenaryoArac;
+  aktif: boolean;
+  hatali: boolean;
+}) {
   if (arac.tur === 'yaya') {
     return (
       <g>
+        {hatali && <circle r="15" fill="none" stroke="#ef4444" stroke-width="3" />}
         <circle r="11" fill={arac.renk} stroke="#ffffff" stroke-width="2" />
         <circle cx="0" cy="-3.5" r="3" fill="#ffffff" />
         <path
@@ -109,7 +118,7 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
   if (arac.tur === 'bisiklet') {
     return (
       <g>
-        <rect x="-15" y="-7" width="30" height="14" rx="7" fill={arac.renk} stroke="#ffffff" stroke-width="1.8" />
+        <rect x="-15" y="-7" width="30" height="14" rx="7" fill={arac.renk} stroke={hatali ? '#ef4444' : '#ffffff'} stroke-width="2" />
         <line x1="-9" y1="0" x2="9" y2="0" stroke="#ffffff" stroke-width="2" />
         <circle cx="-9" cy="0" r="3" fill="none" stroke="#ffffff" stroke-width="1.8" />
         <circle cx="9" cy="0" r="3" fill="none" stroke="#ffffff" stroke-width="1.8" />
@@ -120,7 +129,7 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
   if (arac.tur === 'tramvay') {
     return (
       <g>
-        <rect x="-32" y="-12" width="64" height="24" rx="6" fill={arac.renk} stroke="#ffffff" stroke-width="2" />
+        <rect x="-32" y="-12" width="64" height="24" rx="6" fill={arac.renk} stroke={hatali ? '#facc15' : '#ffffff'} stroke-width="2.2" />
         <rect x="-24" y="-8" width="14" height="16" rx="2" fill="rgba(255,255,255,0.28)" />
         <rect x="-6" y="-8" width="14" height="16" rx="2" fill="rgba(255,255,255,0.28)" />
         <rect x="12" y="-8" width="12" height="16" rx="2" fill="rgba(255,255,255,0.4)" />
@@ -142,7 +151,7 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
   if (arac.tur === 'traktor') {
     return (
       <g>
-        <rect x="-17" y="-11" width="34" height="22" rx="4" fill={arac.renk} stroke="#ffffff" stroke-width="1.8" />
+        <rect x="-17" y="-11" width="34" height="22" rx="4" fill={arac.renk} stroke={hatali ? '#ef4444' : '#ffffff'} stroke-width="2" />
         <rect x="-15" y="-13" width="11" height="4" rx="1.5" fill="#0f172a" />
         <rect x="-15" y="9" width="11" height="4" rx="1.5" fill="#0f172a" />
         <rect x="6" y="-12" width="7" height="3" rx="1" fill="#0f172a" />
@@ -158,7 +167,7 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
 
   return (
     <g>
-      {aktif && (
+      {(aktif || hatali) && (
         <rect
           x={-genislik / 2 - 4}
           y={-yukseklik / 2 - 4}
@@ -166,9 +175,9 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
           height={yukseklik + 8}
           rx="9"
           fill="none"
-          stroke="#facc15"
-          stroke-width="2.2"
-          opacity="0.9"
+          stroke={hatali ? '#ef4444' : '#facc15'}
+          stroke-width="2.5"
+          opacity="0.95"
         />
       )}
       <rect
@@ -181,7 +190,6 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
         stroke={arac.tur === 'ambulans' ? '#dc2626' : '#ffffff'}
         stroke-width="2"
       />
-      {/* Ön cam (sağ taraf yön = 0 derece) */}
       <rect
         x={genislik / 2 - 11}
         y={-yukseklik / 2 + 3}
@@ -190,7 +198,6 @@ function AracSekli({ arac, aktif }: { arac: SenaryoArac; aktif: boolean }) {
         rx="2"
         fill={arac.tur === 'ambulans' ? '#1e293b' : 'rgba(255,255,255,0.45)'}
       />
-      {/* Farlar */}
       <circle cx={genislik / 2 - 1} cy={-yukseklik / 2 + 4} r="1.8" fill="#fef08a" />
       <circle cx={genislik / 2 - 1} cy={yukseklik / 2 - 4} r="1.8" fill="#fef08a" />
       {arac.tur === 'ambulans' && (
@@ -223,16 +230,12 @@ function YolZemini({ senaryo, adim }: { senaryo: KavsakSenaryosu; adim: number }
     return (
       <g>
         <rect x="0" y="0" width="320" height="320" fill="#1e293b" />
-        {/* Yeşil kenar bantları */}
         <rect x="0" y="0" width="48" height="320" fill="#14532d" opacity="0.55" />
         <rect x="272" y="0" width="48" height="320" fill="#14532d" opacity="0.55" />
-        {/* Kenar çizgileri */}
         <line x1="56" y1="0" x2="56" y2="320" stroke="#ffffff" stroke-width="3" />
         <line x1="264" y1="0" x2="264" y2="320" stroke="#ffffff" stroke-width="3" />
-        {/* 3 şerit ayırıcı kesikli çizgiler */}
         <line x1="126" y1="0" x2="126" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="14 12" />
         <line x1="194" y1="0" x2="194" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="14 12" />
-        {/* Açılan acil koridor vurgusu */}
         <rect
           x="112"
           y="0"
@@ -242,15 +245,7 @@ function YolZemini({ senaryo, adim }: { senaryo: KavsakSenaryosu; adim: number }
           opacity={adim >= 1 ? 0.24 : 0.06}
           style={{ transition: 'opacity 0.4s ease' }}
         />
-        <text
-          x="134"
-          y="22"
-          text-anchor="middle"
-          fill="#86efac"
-          font-size="10"
-          font-weight="700"
-          font-family="sans-serif"
-        >
+        <text x="134" y="22" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700" font-family="sans-serif">
           YAŞAM KORİDORU
         </text>
         <text x="88" y="308" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">
@@ -270,36 +265,44 @@ function YolZemini({ senaryo, adim }: { senaryo: KavsakSenaryosu; adim: number }
     return (
       <g>
         <rect x="0" y="0" width="320" height="320" fill="#334155" />
-        {/* Çim köşeler */}
         <rect x="0" y="0" width="106" height="106" rx="18" fill="#14532d" opacity="0.5" />
         <rect x="214" y="0" width="106" height="106" rx="18" fill="#14532d" opacity="0.5" />
         <rect x="0" y="214" width="106" height="106" rx="18" fill="#14532d" opacity="0.5" />
         <rect x="214" y="214" width="106" height="106" rx="18" fill="#14532d" opacity="0.5" />
-        {/* Yol kolları */}
         <rect x="106" y="0" width="108" height="320" fill="#1e293b" />
         <rect x="0" y="106" width="320" height="108" fill="#1e293b" />
-        {/* Dönel kavşak dış dairesi */}
         <circle cx="160" cy="160" r="82" fill="#1e293b" stroke="#64748b" stroke-width="2" />
-        {/* Şerit kesikli çizgi çemberi */}
-        <circle
-          cx="160"
-          cy="160"
-          r="62"
-          fill="none"
-          stroke="#cbd5e1"
-          stroke-width="2"
-          stroke-dasharray="10 10"
-          opacity="0.7"
-        />
-        {/* Orta ada (göbek) */}
+        <circle cx="160" cy="160" r="62" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" opacity="0.7" />
         <circle cx="160" cy="160" r="40" fill="#15803d" stroke="#ffffff" stroke-width="3" />
-        {/* Kol ayırıcı çizgiler */}
         <line x1="160" y1="0" x2="160" y2="78" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
         <line x1="160" y1="242" x2="160" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
         <line x1="0" y1="160" x2="78" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
         <line x1="242" y1="160" x2="320" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
-        {/* Yol ver üçgen dişleri */}
         <line x1="164" y1="244" x2="210" y2="244" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="6 5" />
+      </g>
+    );
+  }
+
+  if (senaryo.tip === 'mulk') {
+    return (
+      <g>
+        <rect x="0" y="0" width="320" height="320" fill="#334155" />
+        <rect x="0" y="0" width="102" height="320" fill="#14532d" opacity="0.48" />
+        <rect x="218" y="0" width="102" height="114" fill="#14532d" opacity="0.48" />
+        <rect x="218" y="210" width="102" height="110" fill="#14532d" opacity="0.48" />
+        <rect x="224" y="116" width="96" height="92" rx="10" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+        <text x="272" y="136" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="800">
+          OTOPARK /
+        </text>
+        <text x="272" y="148" text-anchor="middle" fill="#fde047" font-size="9" font-weight="800">
+          BENZİNLİK
+        </text>
+        <rect x="102" y="0" width="116" height="320" fill="#1e293b" />
+        <line x1="160" y1="0" x2="160" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="12 10" />
+        <line x1="218" y1="116" x2="218" y2="208" stroke="#facc15" stroke-width="3.5" stroke-dasharray="7 5" />
+        <text x="160" y="24" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">
+          KARAYOLU (ÖNCELİKLİ)
+        </text>
       </g>
     );
   }
@@ -307,40 +310,25 @@ function YolZemini({ senaryo, adim }: { senaryo: KavsakSenaryosu; adim: number }
   return (
     <g>
       <rect x="0" y="0" width="320" height="320" fill="#334155" />
-      {/* Kaldırımlar / köşe adaları */}
       <rect x="0" y="0" width="102" height="102" rx="14" fill="#14532d" opacity="0.48" />
       <rect x="218" y="0" width="102" height="102" rx="14" fill="#14532d" opacity="0.48" />
       <rect x="0" y="218" width="102" height="102" rx="14" fill="#14532d" opacity="0.48" />
       <rect x="218" y="218" width="102" height="102" rx="14" fill="#14532d" opacity="0.48" />
-      {/* Asfalt 4 yol */}
       <rect x="102" y="0" width="116" height="320" fill="#1e293b" />
       <rect x="0" y="102" width="320" height="116" fill="#1e293b" />
-      {/* Şerit çizgileri */}
       <line x1="160" y1="0" x2="160" y2="96" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
       <line x1="160" y1="224" x2="160" y2="320" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
       <line x1="0" y1="160" x2="96" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
       <line x1="224" y1="160" x2="320" y2="160" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 10" />
-      {/* Dur çizgileri */}
       <line x1="164" y1="220" x2="212" y2="220" stroke="#ffffff" stroke-width="2.5" opacity="0.7" />
       <line x1="108" y1="100" x2="156" y2="100" stroke="#ffffff" stroke-width="2.5" opacity="0.7" />
       <line x1="100" y1="164" x2="100" y2="212" stroke="#ffffff" stroke-width="2.5" opacity="0.7" />
       <line x1="220" y1="108" x2="220" y2="156" stroke="#ffffff" stroke-width="2.5" opacity="0.7" />
-
-      {/* Tramvay rayları */}
       {senaryo.tip === 'tramvay' && (
         <g>
           <line x1="0" y1="152" x2="320" y2="152" stroke="#94a3b8" stroke-width="3" />
           <line x1="0" y1="168" x2="320" y2="168" stroke="#94a3b8" stroke-width="3" />
-          <line
-            x1="0"
-            y1="160"
-            x2="320"
-            y2="160"
-            stroke="#64748b"
-            stroke-width="14"
-            stroke-dasharray="3 9"
-            opacity="0.45"
-          />
+          <line x1="0" y1="160" x2="320" y2="160" stroke="#64748b" stroke-width="14" stroke-dasharray="3 9" opacity="0.45" />
         </g>
       )}
     </g>
@@ -350,9 +338,14 @@ function YolZemini({ senaryo, adim }: { senaryo: KavsakSenaryosu; adim: number }
 export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
   const [filtre, setFiltre] = useState<'hepsi' | 'kavsak' | 'acil' | 'yaya'>('hepsi');
   const [aktifId, setAktifId] = useState<string>(seciliId || KAVSAK_SENARYOLARI[0]!.id);
+  const [mod, setMod] = useState<'izle' | 'coz'>('izle');
   const [adim, setAdim] = useState(0);
   const [araFaz, setAraFaz] = useState(false);
   const [oynuyor, setOynuyor] = useState(false);
+  const [hataAracId, setHataAracId] = useState<string | null>(null);
+  const [geriBildirim, setGeriBildirim] = useState<{ tip: 'basari' | 'tehlike'; metin: string } | null>(
+    null
+  );
 
   useEffect(() => {
     if (seciliId && KAVSAK_SENARYOLARI.some((s) => s.id === seciliId)) {
@@ -361,6 +354,8 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
       setAdim(0);
       setAraFaz(false);
       setOynuyor(false);
+      setHataAracId(null);
+      setGeriBildirim(null);
     }
   }, [seciliId]);
 
@@ -372,7 +367,6 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
   const senaryo = KAVSAK_SENARYOLARI.find((s) => s.id === aktifId) ?? KAVSAK_SENARYOLARI[0]!;
   const maxAdim = Math.max(...senaryo.araclar.map((a) => a.sira));
 
-  // Otomatik adım adım oynatma
   useEffect(() => {
     if (!oynuyor) return;
     if (adim >= maxAdim && !araFaz) {
@@ -398,7 +392,49 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
     setAdim(0);
     setAraFaz(false);
     setOynuyor(false);
+    setHataAracId(null);
+    setGeriBildirim(null);
     onSecimDegisti?.(id);
+  };
+
+  const modDegistir = (yeniMod: 'izle' | 'coz') => {
+    setMod(yeniMod);
+    setOynuyor(false);
+    setAdim(0);
+    setAraFaz(false);
+    setHataAracId(null);
+    setGeriBildirim(null);
+  };
+
+  const aracaDokun = (arac: SenaryoArac) => {
+    if (mod !== 'coz') return;
+    if (arac.sira <= adim) return;
+    const beklenen = adim + 1;
+    if (arac.sira === beklenen) {
+      setHataAracId(null);
+      const araVar = senaryo.araclar.some((a) => a.sira === beklenen && a.ara);
+      setAdim(beklenen);
+      if (araVar) {
+        setAraFaz(true);
+        window.setTimeout(() => setAraFaz(false), 500);
+      } else {
+        setAraFaz(false);
+      }
+      setGeriBildirim({
+        tip: 'basari',
+        metin:
+          beklenen >= maxAdim
+            ? `Tebrikler! Tüm geçiş sırasını doğru çözdün. (${senaryo.altinKural})`
+            : `Doğru! ${arac.ad}: ${arac.neden}`,
+      });
+    } else {
+      const dogruArac = senaryo.araclar.find((a) => a.sira === beklenen);
+      setHataAracId(arac.id);
+      setGeriBildirim({
+        tip: 'tehlike',
+        metin: `Hayır! Önce ${arac.ad} geçemez. İpucu: ${dogruArac?.ad ?? 'Öncelikli araca'} dikkat et (${senaryo.ktkMadde}).`,
+      });
+    }
   };
 
   const sonrakiAdim = () => {
@@ -432,17 +468,31 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
   };
 
   const siraliAraclar = [...senaryo.araclar].sort((a, b) => a.sira - b.sira);
+  const senaryoIndex = liste.findIndex((s) => s.id === senaryo.id);
+
+  const oncekiSenaryo = () => {
+    if (liste.length === 0) return;
+    const prev = (senaryoIndex - 1 + liste.length) % liste.length;
+    senaryoSec(liste[prev]!.id);
+  };
+
+  const sonrakiSenaryo = () => {
+    if (liste.length === 0) return;
+    const next = (senaryoIndex + 1) % liste.length;
+    senaryoSec(liste[next]!.id);
+  };
+
+  const cozulduMu = mod === 'izle' || adim >= maxAdim;
 
   return (
     <section class="sim-kapsayici" aria-label="İnteraktif Kavşak Simülatörü">
-      {/* Filtre ve senaryo seçici */}
       <div class="filtre-satiri" role="tablist" aria-label="Senaryo kategorisi">
         {(
           [
             ['hepsi', `Tümü (${KAVSAK_SENARYOLARI.length})`],
-            ['kavsak', 'Kavşaklar'],
-            ['acil', 'Ambulans & Acil'],
-            ['yaya', 'Yaya Önceliği'],
+            ['kavsak', `Kavşaklar (${KAVSAK_SENARYOLARI.filter((s) => s.kategori === 'kavsak').length})`],
+            ['acil', `Ambulans & Acil (${KAVSAK_SENARYOLARI.filter((s) => s.kategori === 'acil').length})`],
+            ['yaya', `Yaya Önceliği (${KAVSAK_SENARYOLARI.filter((s) => s.kategori === 'yaya').length})`],
           ] as const
         ).map(([kod, ad]) => (
           <button
@@ -453,11 +503,13 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
             class={`cip ${filtre === kod ? 'secili' : ''}`}
             onClick={() => {
               setFiltre(kod);
-              const ilk =
+              const yeniListe =
                 kod === 'hepsi'
-                  ? KAVSAK_SENARYOLARI[0]
-                  : KAVSAK_SENARYOLARI.find((s) => s.kategori === kod);
-              if (ilk && !liste.some((x) => x.id === aktifId)) senaryoSec(ilk.id);
+                  ? KAVSAK_SENARYOLARI
+                  : KAVSAK_SENARYOLARI.filter((s) => s.kategori === kod);
+              if (yeniListe.length > 0 && !yeniListe.some((x) => x.id === aktifId)) {
+                senaryoSec(yeniListe[0]!.id);
+              }
             }}
           >
             {ad}
@@ -465,29 +517,78 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
         ))}
       </div>
 
-      <div class="senaryo-serit" aria-label="Kavşak senaryoları">
-        {liste.map((s) => (
+      {/* Yatay kaydırmasız, tüm senaryoları tek bakışta gösteren temiz ızgara */}
+      <div class="senaryo-izgara" aria-label="Kavşak senaryoları">
+        {liste.map((s, idx) => (
           <button
             key={s.id}
             type="button"
             class={`senaryo-secim ${s.id === senaryo.id ? 'aktif' : ''}`}
             onClick={() => senaryoSec(s.id)}
           >
-            <span class="senaryo-etiket">{s.etiket}</span>
+            <div class="senaryo-kart-ust">
+              <span class="senaryo-etiket">{s.etiket}</span>
+              <span class="senaryo-no">{idx + 1}</span>
+            </div>
             <strong>{s.kisaBaslik}</strong>
           </button>
         ))}
       </div>
 
-      {/* Ana simülatör ızgarası (mobilde alt alta, masaüstünde yan yana) */}
       <div class="sim-izgara">
         <div class="sim-sahne-kutu">
           <div class="sim-ust-bilgi">
-            <span class="etiket ana">{senaryo.ktkMadde}</span>
-            <span class="adim-gosterge">
-              Adım {adim} / {maxAdim}
-            </span>
+            <div class="mod-anahtar" role="tablist" aria-label="Simülatör modu">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mod === 'izle'}
+                class={`mod-secim ${mod === 'izle' ? 'aktif' : ''}`}
+                onClick={() => modDegistir('izle')}
+              >
+                İzle
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mod === 'coz'}
+                class={`mod-secim ${mod === 'coz' ? 'aktif' : ''}`}
+                onClick={() => modDegistir('coz')}
+              >
+                Kendin Çöz
+              </button>
+            </div>
+            <div class="senaryo-oklar">
+              <button
+                type="button"
+                class="mini-ok-dugme"
+                onClick={oncekiSenaryo}
+                aria-label="Önceki senaryo"
+                title="Önceki senaryo"
+              >
+                ←
+              </button>
+              <span class="adim-gosterge">
+                {Math.max(1, senaryoIndex + 1)} / {liste.length}
+              </span>
+              <button
+                type="button"
+                class="mini-ok-dugme"
+                onClick={sonrakiSenaryo}
+                aria-label="Sonraki senaryo"
+                title="Sonraki senaryo"
+              >
+                →
+              </button>
+            </div>
           </div>
+
+          {mod === 'coz' && (
+            <div class="coz-talimat">
+              <strong>Sıra {Math.min(adim + 1, maxAdim)}:</strong> Kavşakta sıradaki geçmesi gereken
+              araca harita üzerinden dokun!
+            </div>
+          )}
 
           <div class="svg-cerceve">
             <svg
@@ -502,40 +603,39 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
                 <MiniLevha key={i} levha={l} />
               ))}
 
-              {/* Yaya çizgisiz notu */}
               {senaryo.id === 'donuste-yaya' && (
-                <text
-                  x="266"
-                  y="108"
-                  text-anchor="middle"
-                  fill="#fde047"
-                  font-size="9"
-                  font-weight="700"
-                >
+                <text x="266" y="108" text-anchor="middle" fill="#fde047" font-size="9" font-weight="700">
                   ÇİZGİ YOK!
                 </text>
               )}
 
               {senaryo.araclar.map((arac) => {
                 const pos = aracPozisyonu(arac, adim, araFaz);
+                const tiklanabilir = mod === 'coz' && arac.sira > adim;
                 return (
                   <g
                     key={arac.id}
-                    class="arac-grup"
+                    class={`arac-grup ${tiklanabilir ? 'tiklanabilir' : ''}`}
                     style={{
                       transform: `translate(${pos.x}px, ${pos.y}px) rotate(${pos.aci}deg)`,
                     }}
+                    onClick={() => aracaDokun(arac)}
                   >
-                    <AracSekli arac={arac} aktif={pos.aktif} />
-                    {/* Araç etiketi ve geçiş sırası (düz dursun diye ters döndürülür) */}
+                    <AracSekli arac={arac} aktif={pos.aktif} hatali={hataAracId === arac.id} />
                     <g style={{ transform: `rotate(${-pos.aci}deg)` }}>
                       <circle
                         cx="0"
                         cy="-18"
-                        r="10"
-                        fill={pos.gecti || pos.aktif ? '#16a34a' : '#0f172a'}
+                        r="11"
+                        fill={
+                          hataAracId === arac.id
+                            ? '#dc2626'
+                            : pos.gecti || pos.aktif
+                              ? '#16a34a'
+                              : '#0f172a'
+                        }
                         stroke="#ffffff"
-                        stroke-width="1.5"
+                        stroke-width="1.6"
                       />
                       <text
                         x="0"
@@ -555,83 +655,125 @@ export default function KavsakSim({ seciliId, onSecimDegisti }: Props) {
             </svg>
           </div>
 
-          {/* Kontrol çubuğu */}
-          <div class="sim-kontroller">
-            <button type="button" class="dugme" onClick={baslatDurdur}>
-              {oynuyor ? 'Durdur' : adim >= maxAdim ? 'Tekrar Oynat' : 'Animasyonu Oynat'}
-            </button>
-            <button type="button" class="dugme ikincil" onClick={sonrakiAdim}>
-              {adim >= maxAdim ? 'Başlangıç' : 'Adım Adım →'}
-            </button>
-            {adim > 0 && (
+          {geriBildirim && (
+            <div class={`not-kutu ${geriBildirim.tip}`} role="status">
+              <p>{geriBildirim.metin}</p>
+            </div>
+          )}
+
+          {mod === 'izle' ? (
+            <div class="sim-kontroller">
+              <button type="button" class="dugme" onClick={baslatDurdur}>
+                {oynuyor ? 'Durdur' : adim >= maxAdim ? 'Tekrar Oynat' : 'Animasyonu Oynat'}
+              </button>
+              <button type="button" class="dugme ikincil" onClick={sonrakiAdim}>
+                {adim >= maxAdim ? 'Başlangıç' : 'Adım Adım →'}
+              </button>
+              {adim > 0 && (
+                <button
+                  type="button"
+                  class="dugme kucuk"
+                  onClick={() => {
+                    setOynuyor(false);
+                    setAdim(0);
+                    setAraFaz(false);
+                  }}
+                >
+                  Sıfırla
+                </button>
+              )}
+            </div>
+          ) : (
+            <div class="sim-kontroller">
               <button
                 type="button"
-                class="dugme kucuk"
+                class="dugme ikincil"
                 onClick={() => {
-                  setOynuyor(false);
                   setAdim(0);
                   setAraFaz(false);
+                  setHataAracId(null);
+                  setGeriBildirim(null);
                 }}
               >
-                Sıfırla
+                Baştan Dene
               </button>
-            )}
-          </div>
+              {adim >= maxAdim && (
+                <button type="button" class="dugme" onClick={sonrakiSenaryo}>
+                  Sonraki Senaryo →
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Sağ panel: Soru, Kesin Cevap ve Adım Sırası */}
         <div class="sim-detay-kutu">
           <div class="kutu">
-            <span class="etiket uyari">{senaryo.etiket}</span>
+            <div class="alt-kart-ust">
+              <span class="etiket uyari">{senaryo.etiket}</span>
+              <span class="etiket ana">{senaryo.ktkMadde}</span>
+            </div>
             <h2 class="buyuk-baslik">{senaryo.baslik}</h2>
             <p class="soru-metni">{senaryo.soru}</p>
-            <div class="cevap-serit">
-              <strong>Kesin Sıra:</strong> {senaryo.kisaCevap}
-            </div>
-            <p>{senaryo.aciklama}</p>
+            {cozulduMu ? (
+              <>
+                <div class="cevap-serit">
+                  <strong>Kesin Sıra:</strong> {senaryo.kisaCevap}
+                </div>
+                <p>{senaryo.aciklama}</p>
+              </>
+            ) : (
+              <div class="cevap-serit">
+                <strong>Kendin Çöz Modu:</strong> Cevap gizlendi. Soldaki haritada araçlara geçmesi
+                gereken sırayla dokun; hepsini doğru seçtiğinde tam açıklama açılır.
+              </div>
+            )}
           </div>
 
-          <div class="kutu">
-            <h3>Geçiş Sırası ve Sebebi</h3>
-            <ol class="sira-listesi">
-              {siraliAraclar.map((a) => {
-                const suAnAktif = adim === a.sira;
-                const tamam = adim > a.sira;
-                return (
-                  <li
-                    key={a.id}
-                    class={`sira-oge ${suAnAktif ? 'aktif' : ''} ${tamam ? 'tamam' : ''}`}
-                    onClick={() => {
-                      setOynuyor(false);
-                      setAdim(a.sira);
-                      setAraFaz(false);
-                    }}
-                  >
-                    <span class="sira-rozet" style={{ background: a.renk }}>
-                      {a.sira}
-                    </span>
-                    <div>
-                      <strong>
-                        {a.ad} <span class="soluk">({a.yonAciklama})</span>
-                      </strong>
-                      <p class="soluk kucuk-metin">{a.neden}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+          {cozulduMu && (
+            <>
+              <div class="kutu">
+                <h3>Geçiş Sırası ve Sebebi</h3>
+                <ol class="sira-listesi">
+                  {siraliAraclar.map((a) => {
+                    const suAnAktif = adim === a.sira;
+                    const tamam = adim > a.sira;
+                    return (
+                      <li
+                        key={a.id}
+                        class={`sira-oge ${suAnAktif ? 'aktif' : ''} ${tamam ? 'tamam' : ''}`}
+                        onClick={() => {
+                          setOynuyor(false);
+                          setAdim(a.sira);
+                          setAraFaz(false);
+                        }}
+                      >
+                        <span class="sira-rozet" style={{ background: a.renk }}>
+                          {a.sira}
+                        </span>
+                        <div>
+                          <strong>
+                            {a.ad} <span class="soluk">({a.yonAciklama})</span>
+                          </strong>
+                          <p class="soluk kucuk-metin">{a.neden}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
 
-          <div class="ikili-not">
-            <div class="not-kutu basari">
-              <strong>Altın Kural</strong>
-              <p>{senaryo.altinKural}</p>
-            </div>
-            <div class="not-kutu tehlike">
-              <strong>Sık Yapılan Hata</strong>
-              <p>{senaryo.sikHata}</p>
-            </div>
-          </div>
+              <div class="ikili-not">
+                <div class="not-kutu basari">
+                  <strong>Altın Kural</strong>
+                  <p>{senaryo.altinKural}</p>
+                </div>
+                <div class="not-kutu tehlike">
+                  <strong>Sık Yapılan Hata</strong>
+                  <p>{senaryo.sikHata}</p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

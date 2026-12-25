@@ -1,23 +1,60 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { TEST_SORULARI, type TestSorusu } from '../lib/testSorulari';
 
-const KATEGORILER = ['Tümü', 'Kavşak', 'Acil Durum', 'Yaya', 'Işıklar', 'Levha & Park', 'Yol & Hız'] as const;
+const KATEGORILER = [
+  'Tümü',
+  'Kavşak',
+  'Acil Durum',
+  'Yaya',
+  'Işıklar',
+  'Levha & Park',
+  'Yol & Hız',
+] as const;
+
+const HATA_ANAHTARI = 'yol-rehberi-hatalar-v1';
+
+function kayitliHatalariOku(): string[] {
+  try {
+    const ham = localStorage.getItem(HATA_ANAHTARI);
+    if (!ham) return [];
+    const parsed = JSON.parse(ham);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function TestEkrani() {
-  const [kategori, setKategori] = useState<(typeof KATEGORILER)[number]>('Tümü');
+  const [kategori, setKategori] = useState<(typeof KATEGORILER)[number] | 'Hatalarım'>('Tümü');
+  const [hatalar, setHatalar] = useState<string[]>([]);
   const [indeks, setIndeks] = useState(0);
   const [secilen, setSecilen] = useState<number | null>(null);
   const [cevaplar, setCevaplar] = useState<Record<string, number>>({});
   const [bitti, setBitti] = useState(false);
 
+  useEffect(() => {
+    setHatalar(kayitliHatalariOku());
+  }, []);
+
+  const hataGuncelle = (yeniListe: string[]) => {
+    setHatalar(yeniListe);
+    try {
+      localStorage.setItem(HATA_ANAHTARI, JSON.stringify(yeniListe));
+    } catch {
+      // Depolama kapalıysa yoksay.
+    }
+  };
+
   const sorular: TestSorusu[] =
-    kategori === 'Tümü'
-      ? TEST_SORULARI
-      : TEST_SORULARI.filter((s) => s.kategori === kategori);
+    kategori === 'Hatalarım'
+      ? TEST_SORULARI.filter((s) => hatalar.includes(s.id))
+      : kategori === 'Tümü'
+        ? TEST_SORULARI
+        : TEST_SORULARI.filter((s) => s.kategori === kategori);
 
-  const soru = sorular[indeks] ?? sorular[0]!;
+  const soru = sorular[indeks] ?? sorular[0];
 
-  const sifirla = (yeniKat: (typeof KATEGORILER)[number] = kategori) => {
+  const sifirla = (yeniKat: (typeof KATEGORILER)[number] | 'Hatalarım' = kategori) => {
     setKategori(yeniKat);
     setIndeks(0);
     setSecilen(null);
@@ -26,9 +63,17 @@ export default function TestEkrani() {
   };
 
   const cevapla = (secenekIdx: number) => {
-    if (secilen !== null) return;
+    if (secilen !== null || !soru) return;
     setSecilen(secenekIdx);
     setCevaplar((prev) => ({ ...prev, [soru.id]: secenekIdx }));
+
+    if (secenekIdx !== soru.dogruIndeks) {
+      if (!hatalar.includes(soru.id)) {
+        hataGuncelle([...hatalar, soru.id]);
+      }
+    } else if (hatalar.includes(soru.id)) {
+      hataGuncelle(hatalar.filter((id) => id !== soru.id));
+    }
   };
 
   const ilerle = () => {
@@ -58,9 +103,31 @@ export default function TestEkrani() {
             {k}
           </button>
         ))}
+        {hatalar.length > 0 && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={kategori === 'Hatalarım'}
+            class={`cip cip-tehlike ${kategori === 'Hatalarım' ? 'secili' : ''}`}
+            onClick={() => sifirla('Hatalarım')}
+          >
+            Yanlışlarım ({hatalar.length})
+          </button>
+        )}
       </div>
 
-      {bitti ? (
+      {!soru ? (
+        <section class="kutu">
+          <span class="etiket basari">Tebrikler!</span>
+          <h2>Yanlış havuzun tertemiz!</h2>
+          <p class="soluk">
+            Tekrar etmen gereken yanlış soru kalmadı. Tüm testten yeniden kendini sınayabilirsin.
+          </p>
+          <button type="button" class="dugme" onClick={() => sifirla('Tümü')}>
+            Tüm Sorulara Dön
+          </button>
+        </section>
+      ) : bitti ? (
         <section class="kutu test-sonuc">
           <span class={`etiket ${oran >= 80 ? 'basari' : oran >= 55 ? 'uyari' : 'tehlike'}`}>
             {oran >= 85
@@ -75,8 +142,19 @@ export default function TestEkrani() {
           <p class="soluk">
             {oran === 100
               ? 'Kusursuz! En çok karıştırılan kavşak, ambulans, yaya ve ışık kurallarının hepsine hakimsin.'
-              : 'Yanlış yaptığın soruları aşağıdan tek bakışta gözden geçirebilir ve tekrar deneyebilirsin.'}
+              : 'Yanlış yaptığın sorular otomatik olarak “Yanlışlarım” havuzuna kaydedildi. İstediğin an sadece onları tekrar çözebilirsin.'}
           </p>
+
+          <div class="hero-eylemler">
+            {hatalar.length > 0 && (
+              <button type="button" class="dugme" onClick={() => sifirla('Hatalarım')}>
+                Sadece Yanlışlarımı Çöz ({hatalar.length})
+              </button>
+            )}
+            <button type="button" class="dugme ikincil" onClick={() => sifirla('Tümü')}>
+              Testi Yeniden Başlat
+            </button>
+          </div>
 
           <div class="sonuc-ozet-liste">
             {sorular.map((s, i) => {
@@ -103,10 +181,6 @@ export default function TestEkrani() {
               );
             })}
           </div>
-
-          <button type="button" class="dugme" onClick={() => sifirla(kategori)}>
-            Testi Yeniden Başlat
-          </button>
         </section>
       ) : (
         <section class="kutu test-kart">
@@ -122,7 +196,9 @@ export default function TestEkrani() {
           <div class="ilerleme-cubuk" aria-hidden="true">
             <div
               class="ilerleme-dolgu"
-              style={{ width: `${((indeks + (secilen !== null ? 1 : 0)) / sorular.length) * 100}%` }}
+              style={{
+                width: `${((indeks + (secilen !== null ? 1 : 0)) / sorular.length) * 100}%`,
+              }}
             />
           </div>
 
