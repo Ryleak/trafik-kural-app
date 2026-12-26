@@ -775,6 +775,35 @@ export const KASKO_SIGORTA_HAKLARI: InceDetayKurali[] = [
   },
 ];
 
+export const KAZA_DELIL_REHBERI: InceDetayKurali[] = [
+  {
+    id: 'kaza-levha-cizgi-ihlal',
+    baslik: 'Karşı Tarafın İhlallerini Olay Yerinde Fotoğrafla!',
+    ktk: 'Kusur İspatı · SBM',
+    vurgu: 'tehlike',
+    ozet: 'Sadece ezilen tamponu çekme! Karşı tarafın hangi kuralı çiğnediğini gösteren çevre delilleri kusur oranını %100 değiştirir:',
+    maddeler: [
+      'Trafik levhaları: Karşı tarafın geldiği yönde DUR, Yol Ver, Ters Yön, Sağa/Sola Dönülmez, U Dönüşü Yasak veya Sollama Yasak levhası var mı? Levha ile kaza yerini aynı geniş karede fotoğrafla.',
+      'Yol çizgileri: Devamlı (düz) çizgiyi aşarak mı solladı, şerit ihlali mi yaptı, otopark/benzinlikten mi çıktı? Asfalttaki çizgi ve okları net çek.',
+      'Kırmızı ışık ve polis kontrolü: Kırmızıda mı geçti? Unutma — yeşil ışık yansa veya polis geç dese bile her sürücü kavşakta dikkat ve özen göstermek zorundadır; kontrolsüz dalmak kusur doğurabilir.',
+      'Sinyal ve araç eksikleri: Sinyal vermeden mi şerit değiştirdi? Geceyse farı veya arka stop lambası yanıyor mu, lastikleri veya yükü kurallara uygun mu? Varsa eksikliği mutlaka fotoğrafla/videoya al ve tutanağa yaz.',
+    ],
+  },
+  {
+    id: 'arac-ici-kamera-dashcam',
+    baslik: 'Kesinlikle Araç İçi Kamera (Dashcam) Edinin!',
+    ktk: 'En Güçlü Kanıt',
+    vurgu: 'basari',
+    ozet: 'Trafikte “ben yeşilde geçtim / hayır sinyal vermedin” tartışmasını saniyesinde bitiren tek kesin çözüm araç içi kameradır.',
+    maddeler: [
+      'Ön + arka (çift kanallı) bir araç içi kamera; kırmızı ışık, ters yön, devamlı çizgi sollama, sinyal vermeden önüne kırma ve makas ihlallerini tartışmasız kanıtlar.',
+      'Hem SBM kusur itirazında hem Sulh Ceza / mahkeme süreçlerinde seni haksız yere %50 veya %100 kusurlu çıkmaktan ve hasarsızlık indirimi kaybetmekten kurtarır.',
+      'Kaza anından hemen sonra kamera görüntüsünü telefonuna indir veya hafıza kartını çıkarıp yedekle — sürüşe devam edersen döngüsel kayıt eski görüntünün üzerine yazabilir!',
+      'Kendi kameran yoksa olay yerindeki işyeri, apartman, akaryakıt istasyonu ve MOBESE kameralarını hemen tespit et; çoğu işyeri kamerası 7–15 günde silindiği için vakit kaybetme. Olayı gören görgü tanığının da adını ve telefonunu mutlaka al.',
+    ],
+  },
+];
+
 export const KAZA_KONTROL_LISTESI = [
   'Dörtlüleri yaktım, el frenini çektim ve kendimi/yolcuları güvenli alana aldım.',
   'Yaralı olmadığını teyit ettim (yaralı varsa araçlara dokunmadan 112’yi aradım).',

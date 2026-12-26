@@ -10,6 +10,7 @@ import {
   INCE_DETAY_KURALLARI,
   KASKO_SIGORTA_HAKLARI,
   KAZA_ANI_REHBERI,
+  KAZA_DELIL_REHBERI,
   KRITIK_KURALLAR,
   POLIS_HAREKETLERI,
   SURUS_PRATIGI_KURALLARI,
@@ -69,6 +70,8 @@ const ES_ANLAMLILAR: Record<string, string[]> = {
   avukat: ['kaza', 'dolandirici', 'deger kaybi', 'sigorta'],
   kasko: ['kaza', 'sigorta', 'tutanak'],
   sigorta: ['kaza', 'kasko', 'tutanak', 'deger kaybi'],
+  kamera: ['dashcam', 'mobese', 'kayit', 'delil'],
+  dashcam: ['kamera', 'kayit', 'delil'],
 };
 
 export function herSeydeAra(sorgu: string, limit = 12): AramaSonucu[] {
@@ -176,6 +179,31 @@ export function herSeydeAra(sorgu: string, limit = 12): AramaSonucu[] {
         ozet: k.ozet,
         sekme: 'kaza',
         hedefId: hedef,
+      });
+    }
+  }
+
+  for (const d of KAZA_DELIL_REHBERI) {
+    if (
+      eslesir([
+        d.baslik,
+        d.ozet,
+        d.ktk,
+        ...d.maddeler,
+        'dashcam',
+        'araç içi kamera',
+        'haklı çıkmak',
+        'delil',
+        'görgü tanığı',
+      ])
+    ) {
+      sonuclar.push({
+        id: `kaza-delil-${d.id}`,
+        tur: 'Kaza',
+        baslik: d.baslik,
+        ozet: d.ozet,
+        sekme: 'kaza',
+        hedefId: 'delil',
       });
     }
   }

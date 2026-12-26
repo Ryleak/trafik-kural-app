@@ -84,6 +84,7 @@ describe('Türkçe arama motoru', () => {
     expect(herSeydeAra('sahte avukat').some((r) => r.sekme === 'kaza' && r.hedefId === 'dolandirici')).toBe(true);
     expect(herSeydeAra('ikame arac').some((r) => r.sekme === 'kaza' && r.hedefId === 'sigorta')).toBe(true);
     expect(herSeydeAra('tahkim').some((r) => r.sekme === 'kaza' && r.hedefId === 'sigorta')).toBe(true);
+    expect(herSeydeAra('dashcam').some((r) => r.sekme === 'kaza' && r.hedefId === 'delil')).toBe(true);
   });
 });
 

@@ -2,15 +2,17 @@ import { useEffect, useState } from 'preact/hooks';
 import {
   KASKO_SIGORTA_HAKLARI,
   KAZA_ANI_REHBERI,
+  KAZA_DELIL_REHBERI,
   KAZA_DOLANDIRICI_UYARISI,
   KAZA_KONTROL_LISTESI,
   KAZA_TUTANAK_KONTROL,
 } from '../lib/kurallar';
 
-export type KazaAltSekme = 'adimlar' | 'tutanak' | 'sigorta' | 'dolandirici' | 'kontrol';
+export type KazaAltSekme = 'adimlar' | 'delil' | 'tutanak' | 'sigorta' | 'dolandirici' | 'kontrol';
 
 const KAZA_SEKMELERI: { id: KazaAltSekme; ad: string }[] = [
   { id: 'adimlar', ad: 'İlk 5 Dakika' },
+  { id: 'delil', ad: 'Haklı Çıkma & Kamera' },
   { id: 'tutanak', ad: 'Tutanak & İmza' },
   { id: 'sigorta', ad: 'Kasko & Sigorta Hakların' },
   { id: 'dolandirici', ad: 'Sahte Avukat Uyarısı' },
@@ -84,7 +86,37 @@ export default function KazaEkrani({ aktifBolum }: Props = {}) {
         </section>
       )}
 
-      {/* 2. TUTANAK & İMZA TUZAKLARI */}
+      {/* 2. HAKLI ÇIKMAK İÇİN DELİLLER & ARAÇ İÇİ KAMERA */}
+      {altSekme === 'delil' && (
+        <section class="kutu">
+          <span class="etiket basari">Kusur İspatı · Levha, Çizgi, Sinyal ve Kamera</span>
+          <h2>Kaza Anında Haklı Çıkmak İçin Nelere Bakmalısın?</h2>
+          <div class="cevap-serit">
+            <strong>Kritik Tavsiye:</strong> Sadece hasarlı kaportayı değil; karşı tarafın geldiği
+            yöndeki <strong>levhaları, yol çizgilerini, ışıkları ve araç eksiklerini</strong>{' '}
+            fotoğrafla. İmkanın varsa <strong>mutlaka ön-arka araç içi kamera (dashcam)</strong>{' '}
+            taktır — en kesin kanıt kameradır!
+          </div>
+          <div class="kart-izgara ikili-izgara">
+            {KAZA_DELIL_REHBERI.map((d) => (
+              <article key={d.id} class="alt-kart">
+                <div class="alt-kart-ust">
+                  <strong>{d.baslik}</strong>
+                  <span class={`etiket kucuk ${d.vurgu}`}>{d.ktk}</span>
+                </div>
+                <p class="soluk kucuk-metin">{d.ozet}</p>
+                <ul class="madde-liste kucuk-metin">
+                  {d.maddeler.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. TUTANAK & İMZA TUZAKLARI */}
       {altSekme === 'tutanak' && (
         <section class="kutu">
           <span class="etiket tehlike">Kaza Tespit Tutanağı · Hukuki Uyarı</span>
