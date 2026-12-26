@@ -614,6 +614,75 @@ export const INCE_DETAY_KURALLARI: InceDetayKurali[] = [
   },
 ];
 
+export interface KazaAdimi {
+  adim: number;
+  baslik: string;
+  vurgu: 'tehlike' | 'uyari' | 'ana' | 'basari';
+  ozet: string;
+  maddeler: string[];
+}
+
+export const KAZA_ANI_REHBERI: KazaAdimi[] = [
+  {
+    adim: 1,
+    baslik: 'Panik Yapma — Önce Can Güvenliği',
+    vurgu: 'tehlike',
+    ozet: 'Kaza anında heyecanlanmak çok normaldir; derin bir nefes al ve acele karar verme.',
+    maddeler: [
+      'Dörtlü ikaz lambalarını yak, el frenini çek ve kontağı kapat.',
+      'Normal yolda reflektörü en az 150 metreden görünecek şekilde, viraj/tepe üstünde aracın 30 m önüne-arkasına koy.',
+      'Hafif dahi olsa yaralanma varsa araçlara dokunmadan hemen 112’yi ara!',
+    ],
+  },
+  {
+    adim: 2,
+    baslik: 'Araçları Kımıldatmadan Fotoğraf ve Video Çek',
+    vurgu: 'ana',
+    ozet: 'Kusur oranını belirleyen en güçlü kanıt, kaza anındaki ilk konum fotoğraflarıdır.',
+    maddeler: [
+      'Araçları kenara almadan önce en az 4 farklı açıdan fotoğraf/video çek: her iki plaka, yol çizgileri, trafik levhaları ve hasar bölgesi net görünsün.',
+      'Yalnızca maddi hasar varsa ve araçlar yürüyorsa fotoğraf çektikten sonra trafiği kapatmamak için araçları güvenli kenara al.',
+      'Karşı tarafın Ehliyet, Ruhsat ve Zorunlu Trafik Sigortası poliçesinin net fotoğrafını mutlaka al.',
+    ],
+  },
+  {
+    adim: 3,
+    baslik: 'Karşı Tarafın Baskısıyla ASLA Körlemesine İmza Atma!',
+    vurgu: 'tehlike',
+    ozet: 'İmzaladığın Kaza Tespit Tutanağı hukuken BAĞLAYICIDIR — sonradan değiştirmek çok zordur.',
+    maddeler: [
+      'Karşı taraf “acelem var, şuraya imza at ben hallederim”, “suçu üstlen kaskon öder” veya “tutanak tutmayalım elden vereyim” dese bile ASLA kabul etme!',
+      'Krokiyi ve karşı tarafın yazdığı açıklamayı satır satır okumadan, kendi gördüğün gerçeği açıkça yazmadan imzalama.',
+      'Tutanak nasıl doldurulur bilmiyorsan, tereddüt ediyorsan veya karşı tarafla anlaşamıyorsan: HİÇ ZORLAMA, hemen 112 (Polis / Jandarma) çağır! Resmi ekip gelip tutanak tutar.',
+    ],
+  },
+  {
+    adim: 4,
+    baslik: 'Polis / Jandarma Çağırmanın Yasal Olarak ZORUNLU Olduğu Haller',
+    vurgu: 'uyari',
+    ozet: 'Bu durumlardan biri bile varsa kendi aranızda tutanak tutulmaz, doğrudan 112 aranır:',
+    maddeler: [
+      'Yaralanma veya ölüm varsa',
+      'Karşı sürücüde alkol, uyuşturucu veya akıl sağlığı şüphesi varsa',
+      'Sürücü ehliyetsiz, yetersiz sınıf ehliyetli veya 18 yaşından küçükse',
+      'Araçlardan birinin Zorunlu Trafik Sigortası yoksa',
+      'Elektrik direği, bariyer, trafik levhası gibi kamu malına veya 3. kişi mülküne zarar geldiyse',
+      'Taraflar kazanın oluş şekli konusunda anlaşamıyorsa',
+    ],
+  },
+  {
+    adim: 5,
+    baslik: 'Kaza Sonrası Arayan Sahte Avukat ve Hasar Takipçilerine KANMA!',
+    vurgu: 'basari',
+    ozet: 'Kazadan kısa süre sonra tanımadığın numaralardan “sigorta / hukuk bürosu / değer kaybı” aramaları gelebilir.',
+    maddeler: [
+      '“Sigorta şirketinden veya avukatlık ofisinden arıyoruz, aracınızı şu servise çekelim, değer kaybınızı alalım, vekalet verin” diyen tanımadığın kişilere ASLA kanma; kimlik, IBAN, SMS kodu veya vekalet verme!',
+      'Tüm süreçte (çekici, servis, ikame araç, tutanak bildirimi) SADECE kendi sigorta acenten / kasko şirketinin resmi çağrı merkezini ara ve onların yönlendirmesiyle hareket et.',
+      'Değer kaybı hakkın varsa bunu aracılara komisyon kaptırmadan doğrudan karşı tarafın sigorta şirketine başvurarak ya da bizzat güvendiğin resmi avukatınla takip edebilirsin.',
+    ],
+  },
+];
+
 export const SURUS_PRATIGI_KURALLARI: InceDetayKurali[] = [
   {
     id: 'yokus-dar-yol',

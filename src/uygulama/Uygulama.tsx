@@ -52,6 +52,7 @@ function ilkSekme(): Sekme {
 }
 
 const POPULER_ARAMALAR = [
+  'Kaza anı',
   'Göbek',
   'Ambulans',
   'Sarı ışık',
@@ -61,7 +62,6 @@ const POPULER_ARAMALAR = [
   'Çekici',
   'Hararet',
   'Çocuk koltuğu',
-  '15 metre',
 ] as const;
 
 export default function Uygulama() {

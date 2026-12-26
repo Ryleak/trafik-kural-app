@@ -80,6 +80,8 @@ describe('Türkçe arama motoru', () => {
     expect(herSeydeAra('bebek koltugu').some((r) => r.sekme === 'kurallar' && r.hedefId === 'surus-bolumu')).toBe(true);
     expect(herSeydeAra('aquaplaning').some((r) => r.sekme === 'kurallar' && r.hedefId === 'surus-bolumu')).toBe(true);
     expect(herSeydeAra('stajyer').some((r) => r.sekme === 'kurallar')).toBe(true);
+    expect(herSeydeAra('kaza tutanak').some((r) => r.sekme === 'kurallar' && r.hedefId === 'kaza-bolumu')).toBe(true);
+    expect(herSeydeAra('sahte avukat').some((r) => r.sekme === 'kurallar' && r.hedefId === 'kaza-bolumu')).toBe(true);
   });
 });
 

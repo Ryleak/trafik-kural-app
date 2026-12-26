@@ -8,6 +8,7 @@ import { GOSTERGE_ISIKLARI } from './gostergeler';
 import { KAVSAK_SENARYOLARI } from './senaryolar';
 import {
   INCE_DETAY_KURALLARI,
+  KAZA_ANI_REHBERI,
   KRITIK_KURALLAR,
   POLIS_HAREKETLERI,
   SURUS_PRATIGI_KURALLARI,
@@ -62,6 +63,11 @@ const ES_ANLAMLILAR: Record<string, string[]> = {
   aquaplaning: ['kizaklama', 'yagmur'],
   hararet: ['isinma', 'radyator', 'termometre'],
   ariza: ['gosterge', 'motor', 'check engine'],
+  kaza: ['tutanak', 'hasar', 'carpisma', 'kasko', 'sigorta', 'avukat'],
+  tutanak: ['kaza', 'imza', 'polis'],
+  avukat: ['kaza', 'dolandirici', 'deger kaybi', 'sigorta'],
+  kasko: ['kaza', 'sigorta', 'tutanak'],
+  sigorta: ['kaza', 'kasko', 'tutanak', 'deger kaybi'],
 };
 
 export function herSeydeAra(sorgu: string, limit = 12): AramaSonucu[] {
@@ -154,6 +160,19 @@ export function herSeydeAra(sorgu: string, limit = 12): AramaSonucu[] {
         ozet: `${c.sollama} — ${c.aciklama}`,
         sekme: 'kurallar',
         hedefId: 'cizgi-bolumu',
+      });
+    }
+  }
+
+  for (const k of KAZA_ANI_REHBERI) {
+    if (eslesir([k.baslik, k.ozet, ...k.maddeler, 'kaza anı', 'tutanak', 'sahte avukat', 'kasko'])) {
+      sonuclar.push({
+        id: `kaza-${k.adim}`,
+        tur: 'Kural',
+        baslik: `Kaza Anı (${k.adim}. Adım): ${k.baslik}`,
+        ozet: k.ozet,
+        sekme: 'kurallar',
+        hedefId: 'kaza-bolumu',
       });
     }
   }

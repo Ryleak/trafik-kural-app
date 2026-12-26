@@ -722,6 +722,11 @@ h3 {
   border: 1px solid var(--cizgi);
 }
 
+.kaza-govde {
+  display: grid;
+  gap: 6px;
+}
+
 .hiyerarsi-no {
   width: 32px;
   height: 32px;
