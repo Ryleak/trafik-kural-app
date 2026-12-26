@@ -2,7 +2,6 @@ import { useEffect, useState } from 'preact/hooks';
 import {
   HIZ_SINIRLARI,
   INCE_DETAY_KURALLARI,
-  KAZA_ANI_REHBERI,
   PARK_MESAFELERI,
   POLIS_HAREKETLERI,
   SOLLAMA_YASAK_YERLER,
@@ -22,7 +21,6 @@ export type KuralAltSekme =
   | 'park-bolumu'
   | 'hiz-bolumu'
   | 'surus-bolumu'
-  | 'kaza-bolumu'
   | 'detay-bolumu';
 
 const KURAL_SEKMELERI: { id: KuralAltSekme; ad: string }[] = [
@@ -33,7 +31,6 @@ const KURAL_SEKMELERI: { id: KuralAltSekme; ad: string }[] = [
   { id: 'park-bolumu', ad: 'Park & 5m / 15m' },
   { id: 'hiz-bolumu', ad: 'Hız & Takip' },
   { id: 'surus-bolumu', ad: 'Yokuş, Sinyal & Sürüş' },
-  { id: 'kaza-bolumu', ad: 'Kaza Anı (Panik Yapma!)' },
   { id: 'detay-bolumu', ad: 'Alkol, Far & Kış' },
 ];
 
@@ -436,36 +433,6 @@ export default function KurallarEkrani({ aktifBolum, onCezalaraGit }: Props = {}
               </article>
             ))}
           </div>
-        </section>
-      )}
-
-      {altSekme === 'kaza-bolumu' && (
-        <section id="kaza-bolumu" class="kutu">
-          <span class="etiket tehlike">Acil Durum Rehberi · Panik Yapma!</span>
-          <h2>Allah Korusun, Kaza Anında Adım Adım Ne Yapmalısın?</h2>
-          <div class="cevap-serit">
-            <strong>Altın Öğüt:</strong> Sakin ol. Karşı tarafı dinleyip körlemesine imza atma —
-            tutanak bağlayıcıdır! Bilmiyorsan <strong>112’yi (Polis/Jandarma)</strong> ara. Sonradan
-            arayan tanımadığın “sigorta / avukat / hasar” telefonlarına kanma;{' '}
-            <strong>sadece kendi sigorta/kaskona danış.</strong>
-          </div>
-
-          <ol class="hiyerarsi-liste">
-            {KAZA_ANI_REHBERI.map((k) => (
-              <li key={k.adim} class="hiyerarsi-satir">
-                <span class={`hiyerarsi-no ${k.vurgu}`}>{k.adim}</span>
-                <div class="kaza-govde">
-                  <strong>{k.baslik}</strong>
-                  <p class="soluk kucuk-metin">{k.ozet}</p>
-                  <ul class="madde-liste kucuk-metin">
-                    {k.maddeler.map((m) => (
-                      <li key={m}>{m}</li>
-                    ))}
-                  </ul>
-                </div>
-              </li>
-            ))}
-          </ol>
         </section>
       )}
 

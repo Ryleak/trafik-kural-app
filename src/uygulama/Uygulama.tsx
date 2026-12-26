@@ -10,37 +10,54 @@ import { UYGULAMA } from '../lib/kimlik';
 import { yol } from '../lib/yol';
 import CezalarEkrani from './CezalarEkrani';
 import KavsakSim from './KavsakSim';
+import KazaEkrani from './KazaEkrani';
 import KurallarEkrani from './KurallarEkrani';
 import LevhalarEkrani from './LevhalarEkrani';
 import TestEkrani from './TestEkrani';
 
-type Sekme = 'ozet' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar' | 'test';
+type Sekme = 'ozet' | 'kaza' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar' | 'test';
 
-const SEKMELER: { id: Sekme; ad: string; ikon: string }[] = [
-  { id: 'ozet', ad: 'Özet', ikon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z' },
+const SEKMELER: { id: Sekme; ad: string; mobilAd: string; ikon: string }[] = [
+  {
+    id: 'ozet',
+    ad: 'Özet',
+    mobilAd: 'Özet',
+    ikon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z',
+  },
+  {
+    id: 'kaza',
+    ad: 'Kaza Anı',
+    mobilAd: 'Kaza',
+    ikon: 'M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z',
+  },
   {
     id: 'kavsak',
     ad: 'Kavşak',
+    mobilAd: 'Kavşak',
     ikon: 'M12 3v18M3 12h18M9 6l3-3 3 3M18 9l3 3-3 3',
   },
   {
     id: 'kurallar',
     ad: 'Kurallar',
+    mobilAd: 'Kural',
     ikon: 'M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 4h.01M12 12h.01M12 17h.01',
   },
   {
     id: 'cezalar',
     ad: 'Cezalar',
+    mobilAd: 'Ceza',
     ikon: 'M12 3 4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-4Zm0 6v4m0 3.5h.01',
   },
   {
     id: 'levhalar',
     ad: 'Levhalar',
-    ikon: 'M12 3 22 20H2L12 3Zm0 7v4m0 3.5h.01',
+    mobilAd: 'Levha',
+    ikon: 'M4 6h16M4 12h16M4 18h10',
   },
   {
     id: 'test',
     ad: 'Test',
+    mobilAd: 'Test',
     ikon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   },
 ];
@@ -68,6 +85,7 @@ export default function Uygulama() {
   const [sekme, setSekme] = useState<Sekme>(ilkSekme);
   const [ozetAlt, setOzetAlt] = useState<'kritik' | 'hiyerarsi' | 'kisayol'>('kritik');
   const [kavsakAlt, setKavsakAlt] = useState<'simulator' | 'suzgec' | 'ambulans'>('simulator');
+  const [kazaBolum, setKazaBolum] = useState<string | undefined>(undefined);
   const [kuralBolum, setKuralBolum] = useState<string | undefined>(undefined);
   const [cezaBolum, setCezaBolum] = useState<string | undefined>(undefined);
   const [koyu, setKoyu] = useState(false);
@@ -113,6 +131,8 @@ export default function Uygulama() {
         setKavsakAlt('simulator');
         if (hedefId) setSeciliSenaryo(hedefId);
       }
+    } else if (yeni === 'kaza' && hedefId) {
+      setKazaBolum(hedefId);
     } else if (yeni === 'levhalar' && hedefId) {
       setAcikLevhaId(hedefId);
     } else if (yeni === 'kurallar' && hedefId) {
@@ -259,10 +279,17 @@ export default function Uygulama() {
               <div class="hero-eylemler">
                 <button
                   type="button"
+                  class="dugme acil-dugme"
+                  onClick={() => sekmeDegistir('kaza', 'adimlar')}
+                >
+                  Kaza Anı Rehberi
+                </button>
+                <button
+                  type="button"
                   class="dugme"
                   onClick={() => sekmeDegistir('kavsak', 'kontrolsuz-sag')}
                 >
-                  Kavşak Simülatörünü Aç →
+                  Kavşak Simülatörü →
                 </button>
                 <button
                   type="button"
@@ -399,6 +426,16 @@ export default function Uygulama() {
                 </button>
               </section>
             )}
+          </div>
+        )}
+
+        {sekme === 'kaza' && (
+          <div class="bolum-yigin">
+            <div class="sayfa-giris">
+              <span class="etiket tehlike">Acil Durum Rehberi · Sakin Kal, Haklarını Koru</span>
+              <h1>Kaza Anında Ne Yapılır?</h1>
+            </div>
+            <KazaEkrani aktifBolum={kazaBolum} />
           </div>
         )}
 
@@ -661,7 +698,7 @@ export default function Uygulama() {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={s.ikon} />
               </svg>
-              <span>{s.ad}</span>
+              <span>{s.mobilAd}</span>
             </button>
           ))}
         </div>

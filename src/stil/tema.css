@@ -399,6 +399,42 @@ h3 {
   border: 1.5px solid var(--ana);
 }
 
+.dugme.acil-dugme {
+  background: var(--tehlike);
+  color: #ffffff;
+}
+
+.kontrol-liste {
+  display: grid;
+  gap: 8px;
+}
+
+.kontrol-satir {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--cizgi);
+  cursor: pointer;
+  min-height: 48px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kontrol-satir input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--basari);
+}
+
+.kontrol-satir.tamam {
+  border-color: var(--basari);
+  background: var(--basari-yumusak);
+}
+
 .dugme.kucuk {
   min-height: 44px;
   padding: 0 14px;
@@ -1529,21 +1565,22 @@ h3 {
 }
 
 .mobil-menu {
-  max-width: 600px;
+  max-width: 640px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
 }
 
 .mobil-oge {
   min-height: 50px;
-  border-radius: 12px;
+  border-radius: 10px;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 2px;
-  font-size: 0.68rem;
+  padding: 2px 1px;
+  font-size: 0.64rem;
   font-weight: 600;
   color: var(--soluk);
   transition: background-color 0.15s ease, color 0.15s ease;

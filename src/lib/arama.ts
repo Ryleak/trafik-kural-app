@@ -8,6 +8,7 @@ import { GOSTERGE_ISIKLARI } from './gostergeler';
 import { KAVSAK_SENARYOLARI } from './senaryolar';
 import {
   INCE_DETAY_KURALLARI,
+  KASKO_SIGORTA_HAKLARI,
   KAZA_ANI_REHBERI,
   KRITIK_KURALLAR,
   POLIS_HAREKETLERI,
@@ -20,10 +21,10 @@ import { TRAFIK_LEVHALARI } from './levhalar';
 
 export interface AramaSonucu {
   id: string;
-  tur: 'Kavşak' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha' | 'Gösterge' | 'Ceza & Hak';
+  tur: 'Kavşak' | 'Kaza' | 'Kural' | 'Işık' | 'Yaya' | 'Polis' | 'Çizgi' | 'Levha' | 'Gösterge' | 'Ceza & Hak';
   baslik: string;
   ozet: string;
-  sekme: 'ozet' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar';
+  sekme: 'ozet' | 'kaza' | 'kavsak' | 'kurallar' | 'cezalar' | 'levhalar';
   hedefId?: string | undefined;
 }
 
@@ -165,14 +166,42 @@ export function herSeydeAra(sorgu: string, limit = 12): AramaSonucu[] {
   }
 
   for (const k of KAZA_ANI_REHBERI) {
-    if (eslesir([k.baslik, k.ozet, ...k.maddeler, 'kaza anı', 'tutanak', 'sahte avukat', 'kasko'])) {
+    if (eslesir([k.baslik, k.ozet, ...k.maddeler, 'kaza anı', 'tutanak', 'sahte avukat', 'kasko', 'değer kaybı'])) {
+      const hedef =
+        k.adim === 3 || k.adim === 4 ? 'tutanak' : k.adim === 5 ? 'dolandirici' : 'adimlar';
       sonuclar.push({
         id: `kaza-${k.adim}`,
-        tur: 'Kural',
+        tur: 'Kaza',
         baslik: `Kaza Anı (${k.adim}. Adım): ${k.baslik}`,
         ozet: k.ozet,
-        sekme: 'kurallar',
-        hedefId: 'kaza-bolumu',
+        sekme: 'kaza',
+        hedefId: hedef,
+      });
+    }
+  }
+
+  for (const h of KASKO_SIGORTA_HAKLARI) {
+    if (
+      eslesir([
+        h.baslik,
+        h.ozet,
+        h.ktk,
+        ...h.maddeler,
+        'ikame araç',
+        'imm',
+        'hasarsızlık',
+        'tahkim',
+        'değer kaybı',
+        'rücu',
+      ])
+    ) {
+      sonuclar.push({
+        id: `sigorta-${h.id}`,
+        tur: 'Kaza',
+        baslik: h.baslik,
+        ozet: h.ozet,
+        sekme: 'kaza',
+        hedefId: 'sigorta',
       });
     }
   }

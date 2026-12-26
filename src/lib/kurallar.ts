@@ -683,6 +683,108 @@ export const KAZA_ANI_REHBERI: KazaAdimi[] = [
   },
 ];
 
+export const KAZA_TUTANAK_KONTROL = [
+  {
+    baslik: 'Kusuru Sürücüler Değil, Sigorta / SBM Belirler',
+    detay:
+      'Karşı taraf “suçu üstlen, kaskon öder” dese bile asla kabul etme. Tutanağa yalnızca olayın gerçek oluş şeklini yaz; kusur oranını (%0 / %50 / %100) Sigorta Bilgi ve Gözetim Merkezi (SBM) belirler.',
+  },
+  {
+    baslik: 'İmzaladığın Tutanak Hukuken Bağlayıcıdır',
+    detay:
+      'Karşı tarafın yazdığı açıklamayı ve çizdiği krokiyi satır satır okumadan imza atma. Kroki yanlışsa, sokak/şerit/levha eksikse düzeltilmeden imzalama.',
+  },
+  {
+    baslik: 'Bilmiyorsan veya Anlaşamıyorsan 112’yi Ara',
+    detay:
+      'Tutanak doldurmayı bilmiyorsan, karşı taraf baskı yapıyorsa ya da olayın nasıl olduğunda anlaşamıyorsanız kendi aranızda tutanak tutmak zorunda değilsin — 112 (Polis / Jandarma) çağır.',
+  },
+  {
+    baslik: 'SBM Kusur Oranına 5 İş Günü İtiraz Hakkın Var',
+    detay:
+      'Tutanak sigorta şirketine iletildikten sonra çıkan kusur oranını e-Devlet “Kaza Tespit Tutanağı Sorgulama” ekranından takip et. Haksız bulursan 5 iş günü içinde yeni fotoğraf/delillerle itiraz edebilirsin.',
+  },
+] as const;
+
+export const KAZA_DOLANDIRICI_UYARISI = {
+  ozet: 'Kazadan saatler sonra tanımadığın numaralardan “sigorta şirketinden / hukuk bürosundan / hasar takip merkezinden arıyoruz” şeklinde aramalar gelebilir. Panik hâlinden faydalanmaya çalışan bu kişilere karşı uyanık ol!',
+  aslaYapma: [
+    'Tanımadığın, seni telefonla bulan “hasar danışmanı / aracı / sahte avukat” kişilere noter vekaleti verme.',
+    'Kendi kasko/sigorta çağrı merkezin dışında arayan çekicilere aracını teslim etme.',
+    'Telefonla arayan hiç kimseye e-Devlet şifresi, SMS doğrulama kodu, kimlik fotoğrafı veya IBAN paylaşma.',
+    '“Yüzde 30–40 komisyonla değer kaybını hemen alalım” diyerek önüne koyulan boş sözleşmelere imza atma.',
+    'Kaza yerinde veya sonrasında “tutanak tutmayalım, tanıdık ustam var hallederiz” diyenlere güvenip tutanaksız ayrılma.',
+  ],
+  dogruYol: [
+    'Tüm çekici, servis, ikame araç ve dosya açılış işlemlerini YALNIZCA kendi sigorta acenten veya kasko şirketinin resmi telefon numarasından yürüt.',
+    'Aracında değer kaybı oluştuysa karşı tarafın trafik sigortasına aracısız, doğrudan kendin başvurabilirsin (e-Devlet / SBM üzerinden süreç şeffaftır).',
+    'Hukuki destek alacaksan seni rastgele arayanları değil, bizzat tanıdığın veya Türkiye Barolar Birliği levhasından doğruladığın avukatı seç.',
+  ],
+} as const;
+
+export const KASKO_SIGORTA_HAKLARI: InceDetayKurali[] = [
+  {
+    id: 'trafik-kasko-imm',
+    baslik: 'Trafik Sigortası vs Kasko ve Neden Limitsiz İMM Şart?',
+    ktk: 'Temel Güvence',
+    vurgu: 'ana',
+    ozet: 'İki poliçenin görevi tamamen farklıdır; en büyük tuzak düşük tavan limitidir.',
+    maddeler: [
+      'Zorunlu Trafik Sigortası (ZMSS): Senin aracını ÖDEMEZ; yalnızca kusurlu olduğunda karşı tarafa verdiğin zararı yasal tavan limite kadar karşılar.',
+      'Kasko Sigortası: Kaza, yanma, çalınma ve doğal afetlerde kendi aracının hasarını karşılar.',
+      'İMM (İhtiyari Mali Mesuliyet): Lüks bir araca çarptığında trafik sigortası limiti yetmezse aradaki fark cebinden çıkar! Poliçede “Limitsiz İMM” ekli olması seni milyonluk haciz riskinden korur.',
+    ],
+  },
+  {
+    id: 'kasko-asistans-ikame',
+    baslik: 'Kaskon Varsa: Ücretsiz Çekici, İkame Araç ve Servis Hakkı',
+    ktk: 'Poliçe Hakların',
+    vurgu: 'basari',
+    ozet: 'Kasko primi ödüyorsan kaza anında cebinden para çıkmadan kullanabileceğin haklar:',
+    maddeler: [
+      'Ücretsiz Çekici & Yol Yardım: Kaza veya arızada sokaktaki tanımadık çekiciyi değil, kendi kasko çağrı merkezini ara; poliçe limitin dahilinde ücretsiz çekici gelir.',
+      'İkame Araç Hakkı: Aracın serviste onarımdayken poliçendeki gün sayısı kadar (genellikle 7–15–30 gün) ücretsiz geçici araç talep edebilirsin.',
+      'Yetkili Servis & Orijinal Parça: Poliçende “Yetkili Servis” teminatı varsa aracını yetkili serviste orijinal parçayla yaptırma hakkın vardır.',
+      'Mini Onarım & Cam Değişimi: Çoğu kasko poliçesinde yılda 1 cam değişimi ve küçük göçük/çizik onarımları hasarsızlık indirimini bozmaz (poliçe şartlarını kontrol et).',
+    ],
+  },
+  {
+    id: 'kusursuz-rucu-deger-kaybi',
+    baslik: 'Kusursuzsan Hasarsızlığın Bozulmaz + Değer Kaybı & Yattı Parası',
+    ktk: 'SBM & Yargıtay',
+    vurgu: 'uyari',
+    ozet: 'Kazada karşı taraf kusurluysa kendi kaskondan hızlıca onarım yaptırabilir ve tüm haklarını alabilirsin.',
+    maddeler: [
+      'Hasarsızlık İndirimi Koruması (Rücu): Karşı taraf %100 kusurluysa aracını kendi kaskondan hızlıca yaptırabilirsin; kasko şirketin bedeli karşı tarafın trafik sigortasından rücu (tahsil) ettiği için hasarsızlık indirimin bozulmaz.',
+      'Araç Değer Kaybı: Kusursuz veya kısmen kusurluysan, onarım sonrası aracının piyasa değerindeki düşüşü karşı tarafın trafik sigortasından doğrudan kendin (aracıya komisyon vermeden!) talep edebilirsin.',
+      'Araç Mahrumiyet Bedeli (Yattı Parası): Trafik sigortası ikame araç vermez; ancak kusurlu taraftan aracından mahrum kaldığın onarım günleri için emsal kira bedeli talep edebilirsin.',
+      'Dikkat (Rücu Riski): Alkollü veya ehliyetsiz araç kullanırken yapılan kazalarda sigorta ödediği parayı sürücüden geri (rücu) ister!',
+    ],
+  },
+  {
+    id: 'sigorta-tahkim',
+    baslik: 'Sigorta Şirketi Hakkını Vermezse: Sigorta Tahkim Komisyonu',
+    ktk: 'Hızlı Hukuki Çözüm',
+    vurgu: 'tehlike',
+    ozet: 'Eksik hasar ödemesi, değer kaybı reddi veya haksız dosya kapamada mahkemede yıllarca beklemek zorunda değilsin.',
+    maddeler: [
+      'Önce ilgili sigorta şirketine yazılı (e-posta/KEP/iadeli taahhütlü) başvur ve talebini ilet.',
+      'Sigorta şirketi 15 gün içinde cevap vermezse veya talebini haksız yere reddederse Sigorta Tahkim Komisyonu’na başvurabilirsin.',
+      'Tahkim süreci mahkemelere göre çok daha hızlı ve düşük masraflıdır; verdiği kararlar mahkeme ilamı niteliğinde bağlayıcıdır.',
+    ],
+  },
+];
+
+export const KAZA_KONTROL_LISTESI = [
+  'Dörtlüleri yaktım, el frenini çektim ve kendimi/yolcuları güvenli alana aldım.',
+  'Yaralı olmadığını teyit ettim (yaralı varsa araçlara dokunmadan 112’yi aradım).',
+  'Araçları kımıldatmadan en az 4 açıdan fotoğraf/video çektim (plakalar + şerit çizgileri + levhalar + hasar).',
+  'Karşı tarafın Ehliyet + Ruhsat + Zorunlu Trafik Sigortası poliçesinin net fotoğraflarını aldım.',
+  'Karşı tarafın telefon numarasını doğruladım (çaldırıp kontrol ettim).',
+  'Tutanaktaki krokiyi ve yazılan açıklamayı satır satır okuyup teyit ettim (tereddüt varsa 112’yi aradım).',
+  'Kendi sigorta acentemi / kasko resmi çağrı merkezimi arayıp bilgi verdim.',
+] as const;
+
 export const SURUS_PRATIGI_KURALLARI: InceDetayKurali[] = [
   {
     id: 'yokus-dar-yol',
