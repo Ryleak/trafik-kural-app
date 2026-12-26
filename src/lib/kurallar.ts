@@ -614,6 +614,59 @@ export const INCE_DETAY_KURALLARI: InceDetayKurali[] = [
   },
 ];
 
+export const SURUS_PRATIGI_KURALLARI: InceDetayKurali[] = [
+  {
+    id: 'yokus-dar-yol',
+    baslik: 'Eğimli (Yokuş) ve Dar Yolda Kim Yol Verir?',
+    ktk: 'KTY Madde 106',
+    vurgu: 'ana',
+    ozet: 'İstanbul, İzmir ve dar mahalle yokuşlarında en çok tartışılan kural kanunda tek cümleyle nettir:',
+    maddeler: [
+      'Eğimli (yokuş) dar yolda İNEN araç, ÇIKAN araca yol vermek zorundadır! Sığınma cebine girer, cep yoksa sağa yanaşıp durur; gerekirse inen araç geri gider.',
+      'Düz dar yolda (işaret yoksa) büyük/ağır araç küçüğe yol verir. Öncelik sırası: 1. Otomobil → 2. Minibüs → 3. Kamyonet → 4. Otobüs → 5. Kamyon → 6. Arazi taşıtı → 7. Traktör → 8. İş makinesi → 9. Motorsuz araç.',
+      'Örneğin düz dar yolda kamyon ile otomobil karşılaşırsa kamyon otomobile geçiş kolaylığı sağlar.',
+    ],
+  },
+  {
+    id: 'sinyal-kor-nokta-otoyol',
+    baslik: 'Sinyal, Kör Nokta ve Otoyol Katılımı',
+    ktk: 'KTK Madde 53 & 56',
+    vurgu: 'uyari',
+    ozet: 'Hem yeni başlayanların hem yılların şoförlerinin en sık unuttuğu şerit disiplini:',
+    maddeler: [
+      'Sinyal vermek sana geçiş üstünlüğü VERMEZ! Sinyal sadece niyet bildirir; şeritteki aracın hızını kesmeden ve onu tehlikeye atmadan geçilir.',
+      'Şerit değiştirirken altın sıra: Ayna → Sinyal → Omuz Bakışı (aynanın göstermediği kör noktada motosiklet veya otomobil olabilir).',
+      'Otoyol katılım (hızlanma) şeridinde durulmaz; trafik hızına çıkıp fermuar gibi katılınır. Otoyolda çıkışı kaçırırsan ASLA durup geri geri gelme — bir sonraki çıkışı kullan.',
+    ],
+  },
+  {
+    id: 'cocuk-koltugu-kemer-telefon',
+    baslik: 'Çocuk Oto Koltuğu (150 cm / 36 kg), Arka Kemer ve Telefon',
+    ktk: 'KTY Madde 150 & KTK m. 73',
+    vurgu: 'tehlike',
+    ozet: 'Çocuk güvenliği yaşa değil boy ve kiloya göre belirlenir; emniyet kemeri ön-arka tüm koltuklarda zorunludur.',
+    maddeler: [
+      'Boyu 150 cm’den kısa ve kilosu 36 kg’dan az çocuklarda boy/kiloya uygun çocuk bağlama sistemi (oto koltuğu) zorunludur.',
+      '135–150 cm arası çocuklar arka koltukta yükseltici (booster) ile standart emniyet kemeri kullanabilir. Ön koltuk hava yastığı (airbag) açıkken ters bebek koltuğu KESİNLİKLE takılmaz!',
+      'Arka koltukta oturan yolcuların da emniyet kemeri takması zorunludur.',
+      'Seyir halinde ve kırmızı ışıkta beklerken bile elde cep telefonu kullanmak yasak ve cezalıdır (eller serbest / araç kiti hariç).',
+    ],
+  },
+  {
+    id: 'yagmur-kizaklama-tunel',
+    baslik: 'Yağmur, Suda Kızaklama (Aquaplaning) ve Tünel Sürüşü',
+    ktk: 'Güvenli Sürüş İlkeleri',
+    vurgu: 'basari',
+    ozet: 'Zorlu hava ve yol koşullarında refleksle yapılan yanlış hareketler kazaya yol açar:',
+    maddeler: [
+      'Yağmurun ilk 10–15 dakikası asfaltın EN kaygan anıdır (yüzeydeki yağ ve toz suyla birleşip sabun tabakası oluşturur).',
+      'Su birikintisinde direksiyon boşa düşerse (suda kızaklama / aquaplaning): ASLA ani fren yapma ve direksiyonu kırma! Ayağını gazdan çek, direksiyonu düz tut, lastikler yolu tekrar tutana kadar bekle.',
+      'Tünele girmeden önce kısa farları aç, güneş gözlüğünü çıkar, takip mesafesini artır; tünel içinde şerit değiştirme ve sollama yapma.',
+      'Gündüz bile tünel, sis veya yoğun yağmurda sadece gündüz LED’i değil kısa farlarını yak (arka stop lambaların ancak o zaman yanar!).',
+    ],
+  },
+];
+
 export interface TakipHesabi {
   hiz: number;
   enAzTakipMetre: number;

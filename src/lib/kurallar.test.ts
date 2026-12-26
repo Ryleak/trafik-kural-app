@@ -76,6 +76,10 @@ describe('Türkçe arama motoru', () => {
     expect(herSeydeAra('uyap').some((r) => r.sekme === 'cezalar' && r.hedefId === 'itiraz-rehberi')).toBe(true);
     expect(herSeydeAra('hararet').some((r) => r.sekme === 'levhalar' && r.hedefId === 'gosterge:hararet')).toBe(true);
     expect(herSeydeAra('dpf').some((r) => r.sekme === 'levhalar' && r.hedefId === 'gosterge:dpf')).toBe(true);
+    expect(herSeydeAra('yokus').some((r) => r.sekme === 'kurallar' && r.hedefId === 'surus-bolumu')).toBe(true);
+    expect(herSeydeAra('bebek koltugu').some((r) => r.sekme === 'kurallar' && r.hedefId === 'surus-bolumu')).toBe(true);
+    expect(herSeydeAra('aquaplaning').some((r) => r.sekme === 'kurallar' && r.hedefId === 'surus-bolumu')).toBe(true);
+    expect(herSeydeAra('stajyer').some((r) => r.sekme === 'kurallar')).toBe(true);
   });
 });
 
@@ -87,6 +91,20 @@ describe('Veri bütünlüğü', () => {
     for (const s of KAVSAK_SENARYOLARI) {
       expect(s.araclar.length).toBeGreaterThanOrEqual(2);
       expect(s.araclar.some((a) => a.sira === 1)).toBe(true);
+      // Başlangıçtan bitişe tüm adımlarda hiçbir iki araç üst üste binmemeli (>= 42 px)
+      const maxAdim = Math.max(...s.araclar.map((a) => a.sira));
+      for (let adim = 0; adim <= maxAdim; adim++) {
+        for (let i = 0; i < s.araclar.length; i++) {
+          for (let j = i + 1; j < s.araclar.length; j++) {
+            const a = s.araclar[i]!;
+            const b = s.araclar[j]!;
+            const pa = adim >= a.sira ? a.bitis : a.baslangic;
+            const pb = adim >= b.sira ? b.bitis : b.baslangic;
+            const mesafe = Math.hypot(pa.x - pb.x, pa.y - pb.y);
+            expect(mesafe, `${s.id} adım ${adim}: ${a.id} ile ${b.id} çakışıyor`).toBeGreaterThanOrEqual(42);
+          }
+        }
+      }
     }
   });
 
@@ -97,7 +115,7 @@ describe('Veri bütünlüğü', () => {
   });
 
   it('tüm test soruları 4 seçenekli ve geçerli doğru indekse sahiptir', () => {
-    expect(TEST_SORULARI.length).toBe(18);
+    expect(TEST_SORULARI.length).toBe(20);
     for (const q of TEST_SORULARI) {
       expect(q.secenekler.length).toBe(4);
       expect(q.dogruIndeks).toBeGreaterThanOrEqual(0);

@@ -269,4 +269,34 @@ export const TEST_SORULARI: TestSorusu[] = [
     aciklama:
       '7574 sayılı Kanun ile eski %10–%30–%50 yüzde sistemi kaldırıldı; doğrudan aşılan km/s bazlı 9 kademeli sisteme geçildi. Yerleşim içinde 6 km/s, yerleşim dışında 11 km/s aşımdan itibaren 2.000 TL’den başlayan kademeler uygulanır.',
   },
+  {
+    id: 's19',
+    kategori: 'Kavşak',
+    soru: 'Eğimli (dik yokuşlu) dar bir yolda iki otomobil karşılaştı ve yan yana geçmeleri zor. Hangisi yol vermek zorundadır?',
+    secenekler: [
+      'Yokuş çıkan araç',
+      'Yokuş İNEN araç (çıkana yol verir, gerekirse geri gider)',
+      'Daha yeni model olan araç',
+      'Selektörü ilk yakan geçer',
+    ],
+    dogruIndeks: 1,
+    ktk: 'KTY Madde 106/b',
+    aciklama:
+      'Karayolları Trafik Yönetmeliği Madde 106/b gereği eğimli dar yolda yokuş İNEN araç, yokuş ÇIKAN araca yol vermek (sığınma cebine veya sağa yanaşmak, gerekirse geri gitmek) zorundadır.',
+  },
+  {
+    id: 's20',
+    kategori: 'Yol & Hız',
+    soru: 'Şerit değiştirirken sol sinyalini yaktın. Bu durum yan şeritteki aracın sana yol vermesini zorunlu kılar mı?',
+    secenekler: [
+      'Evet, sinyal yaktığım için öncelik benimdir',
+      'Hayır! Sinyal sadece niyet bildirir; ayna ve omuz bakışıyla şeridin boş olduğunu görüp trafiği tehlikeye atmadan geçebilirsin',
+      'Sadece şehir içinde öncelik verir',
+      'Sadece sağ şeritten sola geçerken öncelik verir',
+    ],
+    dogruIndeks: 1,
+    ktk: 'KTK Madde 53',
+    aciklama:
+      'Sinyal vermek geçiş üstünlüğü doğurmaz; diğer sürücülere yalnızca niyetini bildirir. Şerit değiştirme, ayna + sinyal + kör nokta (omuz bakışı) kontrolü yapılarak uygun boşlukta gerçekleştirilir.',
+  },
 ];

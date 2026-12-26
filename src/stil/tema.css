@@ -237,6 +237,46 @@ h3 {
   box-shadow: var(--golge);
 }
 
+.ust-eylemler {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.ara-dugme {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--yuz2);
+  border: 1px solid var(--cizgi);
+  color: var(--yazi);
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.ara-dugme:hover {
+  border-color: var(--ana);
+  color: var(--ana-yazi);
+}
+
+.ara-dugme:active {
+  transform: scale(0.96);
+}
+
+.arama-modal {
+  max-width: 560px;
+}
+
+.modal-sonuc-liste {
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+
 .ikon-dugme {
   width: 44px;
   height: 44px;

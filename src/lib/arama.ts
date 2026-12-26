@@ -10,6 +10,7 @@ import {
   INCE_DETAY_KURALLARI,
   KRITIK_KURALLAR,
   POLIS_HAREKETLERI,
+  SURUS_PRATIGI_KURALLARI,
   TRAFIK_ISIGI_MODLARI,
   YAYA_KURALLARI,
   YOL_CIZGILERI,
@@ -39,14 +40,42 @@ export function turkceNormalize(metin: string): string {
     .trim();
 }
 
-export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
+const ES_ANLAMLILAR: Record<string, string[]> = {
+  gobek: ['donel', 'ada'],
+  donel: ['gobek', 'ada'],
+  stop: ['dur'],
+  dur: ['stop'],
+  lamba: ['isik', 'trafik'],
+  isik: ['lamba', 'far'],
+  yokus: ['egimli', 'rampa', 'inen', 'cikan'],
+  egimli: ['yokus', 'rampa'],
+  stajyer: ['aday', '75'],
+  aday: ['stajyer'],
+  bebek: ['cocuk', 'koltuk', '150'],
+  cocuk: ['bebek', 'koltuk', 'okul'],
+  cekici: ['otopark', 'cekme', 'hatali park'],
+  otopark: ['cekici', 'park', 'mulk'],
+  ftm: ['fahri', 'mufettis'],
+  mufettis: ['fahri', 'ftm'],
+  telefon: ['cep'],
+  kizaklama: ['aquaplaning', 'yagmur', 'kaygan'],
+  aquaplaning: ['kizaklama', 'yagmur'],
+  hararet: ['isinma', 'radyator', 'termometre'],
+  ariza: ['gosterge', 'motor', 'check engine'],
+};
+
+export function herSeydeAra(sorgu: string, limit = 12): AramaSonucu[] {
   const temiz = turkceNormalize(sorgu);
   if (temiz.length < 2) return [];
 
   const kelimeler = temiz.split(' ').filter(Boolean);
   const eslesir = (alanlar: string[]): boolean => {
     const birlesik = turkceNormalize(alanlar.join(' '));
-    return kelimeler.every((k) => birlesik.includes(k));
+    return kelimeler.every((k) => {
+      if (birlesik.includes(k)) return true;
+      const esler = ES_ANLAMLILAR[k];
+      return esler ? esler.some((e) => birlesik.includes(e)) : false;
+    });
   };
 
   const sonuclar: AramaSonucu[] = [];
@@ -125,6 +154,19 @@ export function herSeydeAra(sorgu: string, limit = 10): AramaSonucu[] {
         ozet: `${c.sollama} — ${c.aciklama}`,
         sekme: 'kurallar',
         hedefId: 'cizgi-bolumu',
+      });
+    }
+  }
+
+  for (const s of SURUS_PRATIGI_KURALLARI) {
+    if (eslesir([s.baslik, s.ozet, s.ktk, ...s.maddeler])) {
+      sonuclar.push({
+        id: `surus-${s.id}`,
+        tur: 'Kural',
+        baslik: s.baslik,
+        ozet: s.ozet,
+        sekme: 'kurallar',
+        hedefId: 'surus-bolumu',
       });
     }
   }

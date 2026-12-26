@@ -51,6 +51,19 @@ function ilkSekme(): Sekme {
   return SEKMELER.some((s) => s.id === h) ? h : 'ozet';
 }
 
+const POPULER_ARAMALAR = [
+  'Göbek',
+  'Ambulans',
+  'Sarı ışık',
+  'Yokuş',
+  'Radar',
+  'Fahri müfettiş',
+  'Çekici',
+  'Hararet',
+  'Çocuk koltuğu',
+  '15 metre',
+] as const;
+
 export default function Uygulama() {
   const [sekme, setSekme] = useState<Sekme>(ilkSekme);
   const [ozetAlt, setOzetAlt] = useState<'kritik' | 'hiyerarsi' | 'kisayol'>('kritik');
@@ -59,19 +72,35 @@ export default function Uygulama() {
   const [cezaBolum, setCezaBolum] = useState<string | undefined>(undefined);
   const [koyu, setKoyu] = useState(false);
   const [arama, setArama] = useState('');
+  const [aramaAcik, setAramaAcik] = useState(false);
+  const [modalArama, setModalArama] = useState('');
   const [seciliSenaryo, setSeciliSenaryo] = useState<string | undefined>(undefined);
   const [acikLevhaId, setAcikLevhaId] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     setKoyu(document.documentElement.dataset.tema === 'koyu');
     const hashDinle = () => setSekme(ilkSekme());
+    const tusDinle = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setAramaAcik((v) => !v);
+      } else if (e.key === 'Escape') {
+        setAramaAcik(false);
+      }
+    };
     window.addEventListener('hashchange', hashDinle);
-    return () => window.removeEventListener('hashchange', hashDinle);
+    window.addEventListener('keydown', tusDinle);
+    return () => {
+      window.removeEventListener('hashchange', hashDinle);
+      window.removeEventListener('keydown', tusDinle);
+    };
   }, []);
 
   const sekmeDegistir = (yeni: Sekme, hedefId?: string) => {
     setSekme(yeni);
     setArama('');
+    setAramaAcik(false);
+    setModalArama('');
     if (typeof window !== 'undefined') {
       history.replaceState(null, '', `#${yeni}`);
     }
@@ -107,7 +136,8 @@ export default function Uygulama() {
     }
   };
 
-  const aramaSonuclari: AramaSonucu[] = herSeydeAra(arama, 8);
+  const aramaSonuclari: AramaSonucu[] = herSeydeAra(arama, 10);
+  const modalSonuclari: AramaSonucu[] = herSeydeAra(modalArama, 12);
 
   return (
     <div class="kabuk">
@@ -140,13 +170,28 @@ export default function Uygulama() {
             ))}
           </nav>
 
-          <button
-            type="button"
-            class="ikon-dugme"
-            onClick={temaDegistir}
-            aria-label={koyu ? 'Açık temaya geç' : 'Koyu temaya geç'}
-            title={koyu ? 'Açık tema' : 'Koyu tema'}
-          >
+          <div class="ust-eylemler">
+            <button
+              type="button"
+              class="ara-dugme"
+              onClick={() => setAramaAcik(true)}
+              aria-label="Sitede ara"
+              title="Her yerde ara (Ctrl+K)"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+              </svg>
+              <span>Ara</span>
+            </button>
+
+            <button
+              type="button"
+              class="ikon-dugme"
+              onClick={temaDegistir}
+              aria-label={koyu ? 'Açık temaya geç' : 'Koyu temaya geç'}
+              title={koyu ? 'Açık tema' : 'Koyu tema'}
+            >
             {koyu ? (
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="4" />
@@ -158,6 +203,7 @@ export default function Uygulama() {
               </svg>
             )}
           </button>
+          </div>
         </div>
       </header>
 
@@ -226,7 +272,7 @@ export default function Uygulama() {
                   Radar, FTM & Ceza Hakları
                 </button>
                 <button type="button" class="dugme kucuk" onClick={() => sekmeDegistir('test')}>
-                  18 Soruluk Test
+                  20 Soruluk Test
                 </button>
               </div>
             </section>
@@ -347,7 +393,7 @@ export default function Uygulama() {
                   </small>
                 </button>
                 <button type="button" class="gecis-kart" onClick={() => sekmeDegistir('test')}>
-                  <span class="etiket basari">18 Soru + Yanlışlarım</span>
+                  <span class="etiket basari">20 Soru + Yanlışlarım</span>
                   <strong>Senaryo Testi</strong>
                   <small class="soluk">Gerçek trafik tuzakları ve sürücü haklarıyla bilgini ölç.</small>
                 </button>
@@ -515,13 +561,85 @@ export default function Uygulama() {
         {sekme === 'test' && (
           <div class="bolum-yigin">
             <div class="sayfa-giris">
-              <span class="etiket basari">Etkileşimli Bilgi Testi · 18 Soru</span>
+              <span class="etiket basari">Etkileşimli Bilgi Testi · 20 Soru</span>
               <h1>Trafik Kurallarına Ne Kadar Hakimsin?</h1>
             </div>
             <TestEkrani />
           </div>
         )}
       </main>
+
+      {/* Her Sayfadan Açılan Evrensel Arama Modalı (Ctrl+K) */}
+      {aramaAcik && (
+        <div
+          class="modal-perde"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sitede ara"
+          onClick={() => setAramaAcik(false)}
+        >
+          <div class="modal-kutu arama-modal" onClick={(e) => e.stopPropagation()}>
+            <div class="modal-ust">
+              <strong>Hızlı Arama (Kural · Kavşak · Ceza · Levha · Gösterge)</strong>
+              <button
+                type="button"
+                class="kapat-dugme"
+                onClick={() => setAramaAcik(false)}
+                aria-label="Aramayı kapat"
+              >
+                ✕
+              </button>
+            </div>
+            <input
+              type="search"
+              class="girdi"
+              autoFocus
+              placeholder="Ne arıyorsun? (yokuş, göbek, radar, hararet, FTM…)"
+              value={modalArama}
+              onInput={(e) => setModalArama((e.target as HTMLInputElement).value)}
+            />
+            {modalArama.trim().length < 2 ? (
+              <div class="bolum">
+                <small class="soluk">Sık arananlar:</small>
+                <div class="filtre-satiri">
+                  {POPULER_ARAMALAR.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      class="cip"
+                      onClick={() => setModalArama(p)}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : modalSonuclari.length === 0 ? (
+              <p class="soluk kucuk-metin">
+                “{modalArama}” için sonuç bulunamadı. Başka bir kelime dene (ör. göbek, yokuş,
+                ambulans, hararet).
+              </p>
+            ) : (
+              <div class="arama-sonuclar modal-sonuc-liste">
+                {modalSonuclari.map((sonuc) => (
+                  <button
+                    key={sonuc.id}
+                    type="button"
+                    class="arama-satir-dugme"
+                    onClick={() => sekmeDegistir(sonuc.sekme, sonuc.hedefId)}
+                  >
+                    <span class="etiket kucuk ana">{sonuc.tur}</span>
+                    <div>
+                      <strong>{sonuc.baslik}</strong>
+                      <small class="soluk">{sonuc.ozet}</small>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <footer class="alt-bilgi">
         <p>

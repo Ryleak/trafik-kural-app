@@ -5,6 +5,7 @@ import {
   PARK_MESAFELERI,
   POLIS_HAREKETLERI,
   SOLLAMA_YASAK_YERLER,
+  SURUS_PRATIGI_KURALLARI,
   YAYA_KURALLARI,
   YOL_CIZGILERI,
   takipMesafesiHesapla,
@@ -19,6 +20,7 @@ export type KuralAltSekme =
   | 'cizgi-bolumu'
   | 'park-bolumu'
   | 'hiz-bolumu'
+  | 'surus-bolumu'
   | 'detay-bolumu';
 
 const KURAL_SEKMELERI: { id: KuralAltSekme; ad: string }[] = [
@@ -28,6 +30,7 @@ const KURAL_SEKMELERI: { id: KuralAltSekme; ad: string }[] = [
   { id: 'cizgi-bolumu', ad: 'Yol Çizgileri' },
   { id: 'park-bolumu', ad: 'Park & 5m / 15m' },
   { id: 'hiz-bolumu', ad: 'Hız & Takip' },
+  { id: 'surus-bolumu', ad: 'Yokuş, Sinyal & Sürüş' },
   { id: 'detay-bolumu', ad: 'Kaza, Alkol & Kış' },
 ];
 
@@ -407,6 +410,29 @@ export default function KurallarEkrani({ aktifBolum, onCezalaraGit }: Props = {}
             Not: Yol üzerindeki sabit veya elektronik hız levhası tablodan farklı bir sınır
             gösteriyorsa her zaman levha geçerlidir.
           </p>
+        </section>
+      )}
+
+      {altSekme === 'surus-bolumu' && (
+        <section id="surus-bolumu" class="kutu">
+          <span class="etiket ana">Yeni Başlayandan Profesyonele · Günlük Sürüş Kuralları</span>
+          <h2>Yokuşta Yol Verme, Sinyal, Kör Nokta, Çocuk Koltuğu ve Yağmur</h2>
+          <div class="kart-izgara ikili-izgara">
+            {SURUS_PRATIGI_KURALLARI.map((s) => (
+              <article key={s.id} class="alt-kart">
+                <div class="alt-kart-ust">
+                  <strong>{s.baslik}</strong>
+                  <span class={`etiket kucuk ${s.vurgu}`}>{s.ktk}</span>
+                </div>
+                <p class="soluk kucuk-metin">{s.ozet}</p>
+                <ul class="madde-liste kucuk-metin">
+                  {s.maddeler.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </section>
       )}
 
