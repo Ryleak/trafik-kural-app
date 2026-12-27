@@ -683,6 +683,20 @@ export default function Uygulama() {
           <strong>{UYGULAMA.ad}</strong> · 2918 sayılı Karayolları Trafik Kanunu ve KGM
           standartları esas alınarak bilgilendirme amaçlı hazırlanmıştır.
         </p>
+        <div class="alt-yazar" aria-label="Geliştirici bağlantıları">
+          <strong>Muhammed AK</strong>
+          <span class="alt-baglantilar">
+            <a href="https://www.instagram.com/muhammmedak" target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+            <a href="https://www.linkedin.com/in/muhammed-ak" target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href="https://github.com/Ryleak" target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          </span>
+        </div>
       </footer>
 
       <nav class="mobil-alt" aria-label="Alt menü">
